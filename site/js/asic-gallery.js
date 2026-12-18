@@ -5,7 +5,7 @@ const catalog=[
 {name:'CC-ASIC X1',type:'Dual Fan',cool:'Воздушное',desc:'Базовый промышленный корпус с парой крупных фронтальных вентиляторов и ребристым алюминиевым шасси.',shape:0,color:0x263746,accent:0x16e6b5},
 {name:'CC-ASIC Vortex',type:'Quad Rotor',cool:'Четыре вентилятора',desc:'Удлинённая платформа с четырьмя роторами, усиленными угловыми рамами и центральной световой полосой.',shape:1,color:0x26313e,accent:0x3e9dff},
 {name:'CC-ASIC Titan',type:'Armored Block',cool:'Двойной поток',desc:'Тяжёлый бронированный корпус с защитными панелями, массивными рёбрами и утопленными воздухозаборниками.',shape:2,color:0x333a43,accent:0xffa43a},
-{name:'CC-ASIC Nano',type:'Compact Cube',cool:'Тихий вентилятор',desc:'Компактный кубический майнер с коротким корпусом, крупной круглой решёткой и верхним индикатором.',shape:3,color:0x253d42,accent:0x21e6c1},
+{name:'CC-ASIC Nano',type:'Compact Dual Fan',cool:'Два тихих вентилятора',desc:'Компактная версия с двумя аккуратными вентиляторами, центральной панелью статуса и тонкими световыми акцентами.',shape:3,color:0x253d42,accent:0x21e6c1},
 {name:'CC-ASIC Hydro',type:'Liquid Loop',cool:'Жидкостный контур',desc:'Водоблок с трубками охлаждения, боковым радиатором и распределительным коллектором.',shape:4,color:0x263b50,accent:0x48a8ff},
 {name:'CC-ASIC Blade',type:'Slim Rack',cool:'Сквозной поток',desc:'Тонкий серверный модуль для плотной стойки: перфорированная лицевая панель и длинные боковые направляющие.',shape:5,color:0x303743,accent:0x9b7bff},
 {name:'CC-ASIC Hexa',type:'Hex Array',cool:'Шесть роторов',desc:'Шестиугольный фронтальный массив с шестью вентиляционными ячейками и геометрической защитной сеткой.',shape:6,color:0x283b3c,accent:0x47e0a1},
@@ -14,7 +14,7 @@ const catalog=[
 {name:'CC-ASIC Phantom',type:'Open Frame',cool:'Открытая вентиляция',desc:'Открытая рама с видимыми платами, стойками, радиаторами и защищёнными вентиляторами.',shape:9,color:0x253344,accent:0x8feaff},
 {name:'CC-ASIC Glacier',type:'Cold Plate',cool:'Жидкостное',desc:'Светлый холодный корпус с массивной верхней охлаждающей плитой и синими магистралями.',shape:10,color:0x9baebc,accent:0x3fbcff},
 {name:'CC-ASIC Inferno',type:'Thermal Duct',cool:'Турбинный канал',desc:'Угловатый корпус с крупным турбинным воздуховодом, жаростойкими панелями и янтарными сигналами.',shape:11,color:0x49332d,accent:0xff713b},
-{name:'CC-ASIC Matrix',type:'Modular Grid',cool:'Модульные вентиляторы',desc:'Модульная лицевая панель из девяти отдельных ячеек, собранных в единую сервисную кассету.',shape:12,color:0x293d35,accent:0x8ee65c},
+{name:'CC-ASIC Matrix',type:'Single Rotor',cool:'Однолопастной ротор',desc:'Минималистичная турбинная панель с одной широкой вращающейся лопастью и ярким центральным узлом.',shape:12,color:0x293d35,accent:0x8ee65c},
 {name:'CC-ASIC Stealth',type:'Silent Enclosure',cool:'Закрытый канал',desc:'Гладкий бесшумный кожух с узкими воздухозаборниками, скрытыми креплениями и минимальной индикацией.',shape:13,color:0x171f2b,accent:0x9bafff},
 {name:'CC-ASIC Quantum',type:'Dual Stack',cool:'Два уровня охлаждения',desc:'Флагманская двухъярусная конструкция с верхним и нижним вентиляционными блоками и центральной панелью.',shape:14,color:0x293647,accent:0x21efbd}
 ];
@@ -47,8 +47,14 @@ function build(i){
   if(shape===1){
     for(let x=-1.5;x<=1.51;x+=1)fan(g,x,0,faceZ,.34,d.accent,8);
   }else if(shape===3){
-    fan(g,0,0,faceZ,.58,d.accent,9);
-    addBox(g,.9,.12,.035,accent,0,.57,faceZ);
+    for(const x of [-.78,.78]){
+      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.39,.075,12,48),trim);
+      bezel.position.set(x,0,faceZ);g.add(bezel);
+      fan(g,x,0,faceZ+.055,.30,d.accent,7);
+    }
+    addBox(g,.48,.56,.055,dark,0,0,faceZ+.015);
+    addBox(g,.22,.07,.035,accent,0,.18,faceZ+.055);
+    addBox(g,.12,.035,.025,trim,0,-.02,faceZ+.055);
   }else if(shape===5){
     for(let x=-1.72;x<=1.73;x+=.48)addBox(g,.25,.58,.045,trim,x,0,faceZ);
     addBox(g,3.6,.045,.035,accent,0,-.48,faceZ+.025);
@@ -77,16 +83,22 @@ function build(i){
     const tor=new THREE.Mesh(new THREE.TorusGeometry(.53,.11,12,40),trim);
     tor.position.set(0,0,faceZ);g.add(tor);
     cylinder(g,.37,.37,.055,accent,0,0,faceZ+.025);
-    for(let j=0;j<8;j++){
-      const a=j*Math.PI/4;
-      const blade=addBox(g,.1,.4,.035,body,Math.cos(a)*.25,Math.sin(a)*.25,faceZ+.065);
-      blade.rotation.z=a;
+    for(let j=0;j<2;j++){
+      const a=j*Math.PI;
+      const blade=addBox(g,.16,.48,.055,body,Math.cos(a)*.22,Math.sin(a)*.22,faceZ+.065);
+      blade.rotation.z=a+.18;
     }
   }else if(shape===12){
-    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-      const x=(col-1)*.92,y=(row-1)*.42;
-      addBox(g,.78,.34,.04,trim,x,y,faceZ);
-      fan(g,x,y,faceZ+.035,.13,d.accent,6);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.58,.095,14,56),trim);
+    ring.position.set(0,0,faceZ);g.add(ring);
+    cylinder(g,.22,.22,.12,accent,0,0,faceZ+.045);
+    const blade=addBox(g,.22,.78,.075,body,.30,.02,faceZ+.095);
+    blade.rotation.z=-.42;
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),accent);
+    tip.position.set(.62,-.16,faceZ+.11);g.add(tip);
+    for(const x of [-1.45,1.45]){
+      addBox(g,.48,.055,.035,trim,x,0,faceZ);
+      addBox(g,.055,.48,.035,trim,x,0,faceZ+.015);
     }
   }else if(shape===14){
     for(const y of [-.38,.38])for(const x of [-1.05,1.05])fan(g,x,y,faceZ,.31,d.accent,7);
