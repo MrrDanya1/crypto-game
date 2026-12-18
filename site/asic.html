@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b12">
+  <title>CRYPTOCHAIN — ASIC 3D</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:#eaf2ff;font-family:Inter,system-ui,Arial,sans-serif}
+    #scene{position:fixed;inset:0}
+    canvas{display:block}
+    .top{position:fixed;top:18px;left:18px;z-index:2;pointer-events:none}
+    .brand{font-size:12px;letter-spacing:4px;color:#27f0bd;font-weight:800}
+    h1{font-size:clamp(20px,4vw,30px);margin:7px 0 4px}
+    .sub{font-size:12px;color:#8e9aab}
+    .panel{position:fixed;z-index:2;right:18px;top:18px;width:min(230px,calc(100vw - 36px));padding:15px;border:1px solid #253344;border-radius:14px;background:#0b1220dd;backdrop-filter:blur(12px)}
+    .panel h2{font-size:13px;margin:0 0 12px;color:#27f0bd;letter-spacing:1px}
+    .stat{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #1b2938;font-size:12px}
+    .stat span{color:#8e9aab}.stat b{font-weight:600}
+    .controls{position:fixed;z-index:2;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border:1px solid #253344;border-radius:14px;background:#0b1220dd;backdrop-filter:blur(12px)}
+    button{border:1px solid #2c4050;border-radius:9px;padding:10px 13px;background:#111d2a;color:#dce8f5;font-weight:600;font-size:12px}
+    button.active,button:hover{border-color:#27f0bd;color:#27f0bd}
+    .hint{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#8795a7;font-size:11px;pointer-events:none}
+    @media(max-width:600px){.top{top:12px;left:12px}.panel{top:auto;right:12px;bottom:80px;width:155px;padding:10px}.panel h2{font-size:11px}.stat{font-size:10px;padding:6px 0}.controls{bottom:12px;width:calc(100% - 24px);justify-content:center}.controls button{padding:10px 8px;flex:1}.hint{bottom:66px;font-size:10px}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div id="scene"></div>
+  <header class="top">
+    <div class="brand">CRYPTOCHAIN</div>
+    <h1>ASIC MINER / MODEL 01</h1>
+    <div class="sub">Интерактивная 3D-модель майнера</div>
+  </header>
+  <aside class="panel">
+    <h2>ТЕХНИЧЕСКИЕ ДАННЫЕ</h2>
+    <div class="stat"><span>Модель</span><b>CC-ASIC X1</b></div>
+    <div class="stat"><span>Охлаждение</span><b>2 × FAN</b></div>
+    <div class="stat"><span>Статус</span><b style="color:#27f0bd">ONLINE</b></div>
+    <div class="stat"><span>Режим</span><b>3D PREVIEW</b></div>
+  </aside>
+  <div class="hint">Вращай мышью или пальцем · масштабируй двумя пальцами</div>
+  <nav class="controls">
+    <button id="front" class="active">Спереди</button>
+    <button id="side">Сбоку</button>
+    <button id="reset">Обзор</button>
+  </nav>
+
+  <script type="module" src="js/asic.js"></script>
+</body>
+</html>
