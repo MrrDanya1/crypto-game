@@ -38,7 +38,7 @@ function build(i){
   const accent=mat(d.accent,.45,.25,d.accent),body=mat(d.color,.78,.28),trim=mat(0x566879,.88,.22);
   const g=new THREE.Group();
   // У всех моделей одинаковый горизонтальный корпус, как у первой модели.
-  const isNano=shape===3;\n  const W=isNano?2.65:4.2,H=isNano?1.3:1.45,D=isNano?1.5:1.75,front=D/2+.075;
+  const W=4.2,H=1.45,D=1.75,front=D/2+.075;
   addBox(g,W,H,D,body,0,0,0);
   addBox(g,W-.12,H-.12,.055,dark,0,0,D/2+.035);
   addBox(g,W-.18,H-.18,.045,trim,0,0,front-.025);
