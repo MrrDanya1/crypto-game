@@ -91,8 +91,12 @@ function build(i){
     for(let x=-1.72;x<=1.73;x+=.48)addBox(g,.25,.58,.045,trim,x,0,faceZ);
     addBox(g,3.6,.045,.035,accent,0,-.48,faceZ+.025);
   }else if(shape===6){
-    for(let row=0;row<2;row++)for(let col=0;col<3;col++){
-      const x=(col-1)*1.12,y=(row-.5)*.62;
+    // Шесть вентиляторов в шахматной компоновке: три сверху и три снизу со сдвигом.
+    const cells=[
+      [-.56,.36],[.56,.36],[1.68,.36],
+      [-1.68,-.36],[-.56,-.36],[.56,-.36]
+    ];
+    for(const [x,y] of cells){
       const hex=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.055,6),trim);
       hex.rotation.x=Math.PI/2;hex.position.set(x,y,faceZ);g.add(hex);
       fan(g,x,y,faceZ+.045,.24,d.accent,6);
