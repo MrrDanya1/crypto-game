@@ -29,7 +29,40 @@ const dark=mat(0x0a1018,.4,.45),steel=mat(0x718493,.85,.25),rubber=mat(0x101820,
 let current=0,model=new THREE.Group(),rotors=[];
 function addBox(g,w,h,d,m,x,y,z,bevel=false){let geo=new THREE.BoxGeometry(w,h,d);if(bevel){geo=new THREE.BoxGeometry(w,h,d,1,1,1)}const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
 function cylinder(g,r1,r2,depth,m,x,y,z,axis='z',segments=32){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,depth,segments),m);if(axis==='z')o.rotation.x=Math.PI/2;if(axis==='x')o.rotation.z=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;g.add(o);return o}
-function fan(g,x,y,z,r,accent,bladeCount=7){const group=new THREE.Group();group.position.set(x,y,z);g.add(group);const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.055,12,48),steel);group.add(ring);cylinder(group,r*.23,r*.23,.11,mat(accent,.45,.25,accent),0,0,.015);for(let i=0;i<bladeCount;i++){const a=i*Math.PI*2/bladeCount;const blade=addBox(group,r*.22,r*.76,.045,mat(0x4c6070,.8,.25),Math.cos(a)*r*.39,Math.sin(a)*r*.39,0);blade.rotation.z=a+.34}for(let i=0;i<8;i++){const a=i*Math.PI/4;cylinder(group,.025,.025,.035,mat(accent,.4,.3,accent),Math.cos(a)*(r+.09),Math.sin(a)*(r+.09),.025)}rotors.push(group);return group}
+function fan(g,x,y,z,r,accent,bladeCount=7){
+  const frame=new THREE.Group();frame.position.set(x,y,z);g.add(frame);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.045,12,56),steel);frame.add(ring);
+  const inner=new THREE.Mesh(new THREE.TorusGeometry(r*.88,.018,8,48),mat(accent,.55,.3,accent));frame.add(inner);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const screw=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),steel);screw.position.set(Math.cos(a)*r*.94,Math.sin(a)*r*.94,.025);frame.add(screw)}
+  const rotor=new THREE.Group();rotor.position.z=.035;frame.add(rotor);
+  const bladeMat=mat(0x71899a,.82,.24),hubMat=mat(accent,.65,.2,accent);
+  const bladeShape=new THREE.Shape();
+  bladeShape.moveTo(r*.13,-r*.075);
+  bladeShape.bezierCurveTo(r*.28,-r*.24,r*.62,-r*.25,r*.82,-r*.11);
+  bladeShape.bezierCurveTo(r*.72,r*.015,r*.49,r*.13,r*.22,r*.105);
+  bladeShape.quadraticCurveTo(r*.12,r*.04,r*.13,-r*.075);
+  const geo=new THREE.ShapeGeometry(bladeShape,20);
+  for(let i=0;i<bladeCount;i++){const blade=new THREE.Mesh(geo,bladeMat);blade.rotation.z=i*Math.PI*2/bladeCount;blade.position.z=.015;rotor.add(blade)}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.19,r*.22,.12,32),hubMat);hub.rotation.x=Math.PI/2;hub.position.z=.055;rotor.add(hub);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(r*.105,20,16),steel);cap.position.z=.125;rotor.add(cap);
+  rotors.push(rotor);return frame;
+}
+function customPropeller(g,x,y,z,r,accent,bladeCount){
+  const frame=new THREE.Group();frame.position.set(x,y,z);g.add(frame);
+  frame.add(new THREE.Mesh(new THREE.TorusGeometry(r,.065,14,64),steel));
+  frame.add(new THREE.Mesh(new THREE.TorusGeometry(r*.88,.018,8,56),mat(accent,.5,.28,accent)));
+  const rotor=new THREE.Group();rotor.position.z=.045;frame.add(rotor);
+  const shape=new THREE.Shape();shape.moveTo(r*.13,-r*.08);
+  shape.bezierCurveTo(r*.30,-r*.28,r*.66,-r*.24,r*.82,-r*.10);
+  shape.bezierCurveTo(r*.72,r*.015,r*.48,r*.14,r*.22,r*.11);
+  shape.quadraticCurveTo(r*.12,r*.04,r*.13,-r*.08);
+  const geo=new THREE.ShapeGeometry(shape,24),bladeMat=mat(0x8da3b2,.8,.22);
+  for(let i=0;i<bladeCount;i++){const b=new THREE.Mesh(geo,bladeMat);b.rotation.z=i*Math.PI*2/bladeCount;b.position.z=.02;rotor.add(b)}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.19,r*.23,.14,36),mat(accent,.65,.2,accent));hub.rotation.x=Math.PI/2;hub.position.z=.06;rotor.add(hub);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(r*.12,24,18),steel);cap.position.z=.14;rotor.add(cap);
+  if(bladeCount===1){const weight=new THREE.Mesh(new THREE.SphereGeometry(r*.075,16,12),accent);weight.position.set(-r*.48,r*.12,.035);rotor.add(weight)}
+  rotors.push(rotor);return frame;
+}
 function vents(g,count,x,y,z,spacing,vertical=true,m=dark){for(let i=0;i<count;i++){const o=addBox(g,vertical?.045:.48,vertical?.48:.045,.035,m,x+(vertical?i*spacing:0),y+(vertical?0:i*spacing),z);}}
 function tube(g,a,b,r,m){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(end,start);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),12),m);mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;g.add(mesh)}
 function build(i){
@@ -47,14 +80,13 @@ function build(i){
   if(shape===1){
     for(let x=-1.5;x<=1.51;x+=1)fan(g,x,0,faceZ,.34,d.accent,8);
   }else if(shape===3){
-    for(const x of [-.78,.78]){
-      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.39,.075,12,48),trim);
-      bezel.position.set(x,0,faceZ);g.add(bezel);
-      fan(g,x,0,faceZ+.055,.30,d.accent,7);
-    }
-    addBox(g,.48,.56,.055,dark,0,0,faceZ+.015);
-    addBox(g,.22,.07,.035,accent,0,.18,faceZ+.055);
-    addBox(g,.12,.035,.025,trim,0,-.02,faceZ+.055);
+    addBox(g,1.08,1.08,.055,trim,0,0,faceZ-.005);
+    fan(g,-.78,0,faceZ+.055,.34,d.accent,5);
+    fan(g,.78,0,faceZ+.055,.34,d.accent,5);
+    addBox(g,.42,.78,.06,dark,0,0,faceZ+.025);
+    addBox(g,.22,.075,.035,accent,0,.24,faceZ+.065);
+    addBox(g,.12,.035,.025,steel,0,.07,faceZ+.065);
+    addBox(g,.22,.045,.025,accent,0,-.15,faceZ+.065);
   }else if(shape===5){
     for(let x=-1.72;x<=1.73;x+=.48)addBox(g,.25,.58,.045,trim,x,0,faceZ);
     addBox(g,3.6,.045,.035,accent,0,-.48,faceZ+.025);
@@ -80,22 +112,10 @@ function build(i){
     for(let x=-1.75;x<=1.76;x+=.35)addBox(g,.045,1.18,.035,trim,x,0,faceZ+.035);
     addBox(g,3.7,.055,.035,accent,0,-.62,faceZ+.04);
   }else if(shape===11){
-    const tor=new THREE.Mesh(new THREE.TorusGeometry(.53,.11,12,40),trim);
-    tor.position.set(0,0,faceZ);g.add(tor);
-    cylinder(g,.37,.37,.055,accent,0,0,faceZ+.025);
-    for(let j=0;j<2;j++){
-      const a=j*Math.PI;
-      const blade=addBox(g,.16,.48,.055,body,Math.cos(a)*.22,Math.sin(a)*.22,faceZ+.065);
-      blade.rotation.z=a+.18;
-    }
+    customPropeller(g,0,0,faceZ,.52,d.accent,2);
+    addBox(g,1.35,.055,.035,accent,0,-.62,faceZ+.025);
   }else if(shape===12){
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.58,.095,14,56),trim);
-    ring.position.set(0,0,faceZ);g.add(ring);
-    cylinder(g,.22,.22,.12,accent,0,0,faceZ+.045);
-    const blade=addBox(g,.22,.78,.075,body,.30,.02,faceZ+.095);
-    blade.rotation.z=-.42;
-    const tip=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),accent);
-    tip.position.set(.62,-.16,faceZ+.11);g.add(tip);
+    customPropeller(g,0,0,faceZ,.57,d.accent,1);
     for(const x of [-1.45,1.45]){
       addBox(g,.48,.055,.035,trim,x,0,faceZ);
       addBox(g,.055,.48,.035,trim,x,0,faceZ+.015);
