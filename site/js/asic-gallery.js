@@ -38,7 +38,7 @@ function build(i){
   const accent=mat(d.accent,.45,.25,d.accent),body=mat(d.color,.78,.28),trim=mat(0x566879,.88,.22);
   const g=new THREE.Group();
   // У всех моделей одинаковый горизонтальный корпус, как у первой модели.
-  const W=4.2,H=1.45,D=1.75,front=D/2+.075;
+  const isNano=shape===3;\n  const W=isNano?2.65:4.2,H=isNano?1.3:1.45,D=isNano?1.5:1.75,front=D/2+.075;
   addBox(g,W,H,D,body,0,0,0);
   addBox(g,W-.12,H-.12,.055,dark,0,0,D/2+.035);
   addBox(g,W-.18,H-.18,.045,trim,0,0,front-.025);
@@ -106,16 +106,16 @@ function build(i){
     fan(g,1.05,0,faceZ,.43,d.accent,8);
   }
   // Общие элементы передней панели и боковых стенок.
-  addBox(g,3.55,.035,.035,accent,0,-.61,faceZ+.045);
+  addBox(g,W-.55,.035,.035,accent,0,-(H/2-.16),faceZ+.045);
   addBox(g,.34,.13,.045,dark,0,.59,faceZ+.025);
   addBox(g,.22,.025,.02,accent,0,.59,faceZ+.055);
-  for(const x of [-1.9,1.9])for(const y of [-.55,.55])
+  for(const x of [-W/2+.2,W/2-.2])for(const y of [-H/2+.18,H/2-.18])
     cylinder(g,.027,.027,.025,trim,x,y,faceZ+.045);
   for(const side of [-1,1]){
-    for(let n=0;n<8;n++)addBox(g,.035,.62,.025,dark,side*2.105,-.02,-.58+n*.16);
+    for(let n=0;n<(isNano?5:8);n++)addBox(g,.035,isNano?.48:.62,.025,dark,side*(W/2+.015),-.02,-(isNano?.4:.58)+n*(isNano?.16:.16));
   }
   // Низкие ножки не меняют общий плоский силуэт.
-  for(const x of [-1.65,1.65])for(const z of [-.58,.58])
+  for(const x of [-W*.39,W*.39])for(const z of [-D*.33,D*.33])
     addBox(g,.24,.09,.22,rubber,x,-.76,z);
   g.userData.rotors=rotors;
   return g;
