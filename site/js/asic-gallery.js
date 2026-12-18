@@ -32,35 +32,94 @@ function cylinder(g,r1,r2,depth,m,x,y,z,axis='z',segments=32){const o=new THREE.
 function fan(g,x,y,z,r,accent,bladeCount=7){const group=new THREE.Group();group.position.set(x,y,z);g.add(group);const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.055,12,48),steel);group.add(ring);cylinder(group,r*.23,r*.23,.11,mat(accent,.45,.25,accent),0,0,.015);for(let i=0;i<bladeCount;i++){const a=i*Math.PI*2/bladeCount;const blade=addBox(group,r*.22,r*.76,.045,mat(0x4c6070,.8,.25),Math.cos(a)*r*.39,Math.sin(a)*r*.39,0);blade.rotation.z=a+.34}for(let i=0;i<8;i++){const a=i*Math.PI/4;cylinder(group,.025,.025,.035,mat(accent,.4,.3,accent),Math.cos(a)*(r+.09),Math.sin(a)*(r+.09),.025)}rotors.push(group);return group}
 function vents(g,count,x,y,z,spacing,vertical=true,m=dark){for(let i=0;i<count;i++){const o=addBox(g,vertical?.045:.48,vertical?.48:.045,.035,m,x+(vertical?i*spacing:0),y+(vertical?0:i*spacing),z);}}
 function tube(g,a,b,r,m){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(end,start);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),12),m);mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;g.add(mesh)}
-function build(i){rotors=[];const d=catalog[i],accent=mat(d.accent,.45,.25,d.accent),body=mat(d.color,.78,.28),trim=mat(0x566879,.88,.22),g=new THREE.Group();const shape=d.shape;
-// Единый плоский форм-фактор для всей линейки — как у первой модели.
-const W=4.2,H=1.45,D=1.75;
-addBox(g,W,H,D,body,0,0,0);addBox(g,W-.12,H-.12,.07,dark,0,0,D/2+.025);
-// front frame and model-specific faces
-if(shape===0||shape===2||shape===4||shape===8||shape===10||shape===13||shape===14){addBox(g,W-.18,H-.18,.055,trim,0,0,D/2+.07)}
-if(shape===1){for(let x=-1.5;x<=1.51;x+=1)fan(g,x,0,D/2+.12,.34,d.accent,8)}
-else if(shape===6){for(let row=0;row<2;row++)for(let col=0;col<3;col++){const x=(col-1)*1.12,y=(row-.5)*.62;const hex=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.09,6),trim);hex.rotation.x=Math.PI/2;hex.position.set(x,y,D/2+.09);g.add(hex);fan(g,x,y,D/2+.16,.28,d.accent,6)}}
-else if(shape===12){for(let row=0;row<3;row++)for(let col=0;col<3;col++){const x=(col-1)*.92,y=(row-1)*.42;addBox(g,.78,.34,.06,trim,x,y,D/2+.1);fan(g,x,y,D/2+.17,.13,d.accent,6)}}
-else if(shape===14){for(const y of [-.57,.57]){for(const x of [-1.1,1.1])fan(g,x,y,D/2+.12,.39,d.accent,7)}}
-else if(shape===8){for(const x of [-1.05,1.05]){addBox(g,1.55,1.05,.08,trim,x,0,D/2+.1);fan(g,x,0,D/2+.17,.42,d.accent,8)}addBox(g,.3,1.2,.12,accent,0,0,D/2+.15)}
-else if(shape===3){fan(g,0,0,D/2+.13,.72,d.accent,9);addBox(g,.9,.16,.08,accent,0,H/2-.23,D/2+.1)}
-else if(shape===7){fan(g,0,0,D/2+.13,.55,d.accent,9);addBox(g,1.5,.12,.1,accent,0,.48,D/2+.12);addBox(g,1.1,.1,.1,trim,0,.62,D/2+.12)}
-else if(shape===5){for(let x=-1.9;x<=1.91;x+=.48)addBox(g,.24,.52,.06,trim,x,0,D/2+.1);addBox(g,3.9,.05,.06,accent,0,-.28,D/2+.13)}
-else if(shape===9){for(let x=-1.45;x<=1.46;x+=1.45)fan(g,x,0,D/2+.12,.36,d.accent,7);for(let x=-1.7;x<=1.71;x+=.55)addBox(g,.06,1.45,.07,trim,x,0,0);for(let x=-1.4;x<=1.41;x+=.7)addBox(g,.55,.09,1.1,mat(0x255b59,.7,.35),x,0,0)}
-else if(shape===11){const tor=new THREE.Mesh(new THREE.TorusGeometry(.68,.16,16,48),trim);tor.position.set(0,0,D/2+.1);g.add(tor);cylinder(g,.47,.47,.12,.08?accent:accent,0,0,D/2+.14);for(let j=0;j<8;j++){const a=j*Math.PI/4;addBox(g,.12,.5,.06,body,Math.cos(a)*.35,Math.sin(a)*.35,D/2+.2).rotation.z=a} }
-else if(shape===4||shape===10){fan(g,-1.25,0,D/2+.13,.38,d.accent,8);fan(g,1.25,0,D/2+.13,.38,d.accent,8);addBox(g,1.1,.42,.12,accent,0,0,D/2+.13);for(let x=-.35;x<=.36;x+=.7)tube(g,[x,0,D/2+.22],[x*1.6,.65,.1],.055,accent);addBox(g,3.8,.12,.15,trim,0,H/2+.12,-.2);for(let x=-1.6;x<=1.61;x+=.32)addBox(g,.08,.28,.08,steel,x,H/2+.2,-.2)}
-else if(shape===13){addBox(g,3.65,.85,.09,trim,0,0,D/2+.1);for(let x=-1.55;x<=1.56;x+=.3)addBox(g,.055,.55,.05,dark,x,0,D/2+.16);addBox(g,.6,.12,.05,accent,1.45,.43,D/2+.15)}
-else {fan(g,-1.05,0,D/2+.12,.47,d.accent,8);fan(g,1.05,0,D/2+.12,.47,d.accent,8)}
-// front lower accent strip, status screen, bolts
-addBox(g,W*.78,.045,.045,accent,0,-H*.39,D/2+.13);addBox(g,.42,.18,.07,dark,0,H*.36,D/2+.12);addBox(g,.28,.045,.025,accent,0,H*.36,D/2+.17);
-for(const x of [-W*.43,W*.43])for(const y of [-H*.38,H*.38])cylinder(g,.035,.035,.035,steel,x,y,D/2+.14);
-for(const side of [-1,1]){for(let n=0;n<8;n++)addBox(g,.045,.72,.035,dark,side*(W/2+.01),-.02,-.58+n*.16);addBox(g,.12,.25,.13,trim,side*(W/2+.06),.48,-.4)}
-// cooling fins and top rails
-for(let n=0;n<13;n++)addBox(g,.09,.08,D*.72,trim,-W*.4+n*(W*.8/12),H/2+.06,0);
-for(const x of [-W*.38,W*.38])for(const z of [-D*.36,D*.36])addBox(g,.28,.16,.28,rubber,x,-H/2-.06,z);
-// special hydraulic side pipes
-if(shape===4||shape===10){for(const side of [-1,1]){tube(g,[side*(W/2+.13),-.45,-.5],[side*(W/2+.13),.45,.45],.07,accent);tube(g,[side*(W/2+.13),.45,.45],[side*(W/2+.13),.45,-.5],.07,accent)}}
-g.userData.rotors=rotors;return g}
+function build(i){
+  rotors=[];
+  const d=catalog[i],shape=d.shape;
+  const accent=mat(d.accent,.45,.25,d.accent),body=mat(d.color,.78,.28),trim=mat(0x566879,.88,.22);
+  const g=new THREE.Group();
+  // У всех моделей одинаковый горизонтальный корпус, как у первой модели.
+  const W=4.2,H=1.45,D=1.75,front=D/2+.075;
+  addBox(g,W,H,D,body,0,0,0);
+  addBox(g,W-.12,H-.12,.055,dark,0,0,D/2+.035);
+  addBox(g,W-.18,H-.18,.045,trim,0,0,front-.025);
+  const faceZ=front+.035;
+  // Отличаются только фронтальные модули и цветовые акценты — габариты неизменны.
+  if(shape===1){
+    for(let x=-1.5;x<=1.51;x+=1)fan(g,x,0,faceZ,.34,d.accent,8);
+  }else if(shape===3){
+    fan(g,0,0,faceZ,.58,d.accent,9);
+    addBox(g,.9,.12,.035,accent,0,.57,faceZ);
+  }else if(shape===5){
+    for(let x=-1.72;x<=1.73;x+=.48)addBox(g,.25,.58,.045,trim,x,0,faceZ);
+    addBox(g,3.6,.045,.035,accent,0,-.48,faceZ+.025);
+  }else if(shape===6){
+    for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+      const x=(col-1)*1.12,y=(row-.5)*.62;
+      const hex=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.055,6),trim);
+      hex.rotation.x=Math.PI/2;hex.position.set(x,y,faceZ);g.add(hex);
+      fan(g,x,y,faceZ+.045,.24,d.accent,6);
+    }
+  }else if(shape===7){
+    fan(g,0,0,faceZ,.5,d.accent,9);
+    addBox(g,1.35,.1,.035,accent,0,.56,faceZ);
+    addBox(g,1.35,.1,.035,trim,0,-.56,faceZ);
+  }else if(shape===8){
+    for(const x of [-1.05,1.05]){
+      addBox(g,1.5,1.02,.04,trim,x,0,faceZ-.01);
+      fan(g,x,0,faceZ+.04,.39,d.accent,8);
+    }
+    addBox(g,.22,1.05,.045,accent,0,0,faceZ+.025);
+  }else if(shape===9){
+    for(const x of [-1.38,0,1.38])fan(g,x,0,faceZ,.34,d.accent,7);
+    for(let x=-1.75;x<=1.76;x+=.35)addBox(g,.045,1.18,.035,trim,x,0,faceZ+.035);
+    addBox(g,3.7,.055,.035,accent,0,-.62,faceZ+.04);
+  }else if(shape===11){
+    const tor=new THREE.Mesh(new THREE.TorusGeometry(.53,.11,12,40),trim);
+    tor.position.set(0,0,faceZ);g.add(tor);
+    cylinder(g,.37,.37,.055,accent,0,0,faceZ+.025);
+    for(let j=0;j<8;j++){
+      const a=j*Math.PI/4;
+      const blade=addBox(g,.1,.4,.035,body,Math.cos(a)*.25,Math.sin(a)*.25,faceZ+.065);
+      blade.rotation.z=a;
+    }
+  }else if(shape===12){
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      const x=(col-1)*.92,y=(row-1)*.42;
+      addBox(g,.78,.34,.04,trim,x,y,faceZ);
+      fan(g,x,y,faceZ+.035,.13,d.accent,6);
+    }
+  }else if(shape===14){
+    for(const y of [-.38,.38])for(const x of [-1.05,1.05])fan(g,x,y,faceZ,.31,d.accent,7);
+    addBox(g,.42,.13,.04,accent,0,0,faceZ+.02);
+  }else if(shape===4||shape===10){
+    fan(g,-1.15,0,faceZ,.34,d.accent,8);
+    fan(g,1.15,0,faceZ,.34,d.accent,8);
+    addBox(g,.85,.32,.045,accent,0,0,faceZ+.015);
+    for(let x=-.32;x<=.33;x+=.32)addBox(g,.055,.24,.035,trim,x,0,faceZ+.05);
+    for(let x=-1.65;x<=1.66;x+=.32)addBox(g,.07,.18,.035,trim,x,.57,faceZ);
+  }else if(shape===13){
+    addBox(g,3.55,.88,.04,trim,0,0,faceZ);
+    for(let x=-1.5;x<=1.51;x+=.3)addBox(g,.045,.62,.035,dark,x,0,faceZ+.035);
+    addBox(g,.42,.09,.035,accent,1.45,.48,faceZ+.04);
+  }else{
+    fan(g,-1.05,0,faceZ,.43,d.accent,8);
+    fan(g,1.05,0,faceZ,.43,d.accent,8);
+  }
+  // Общие элементы передней панели и боковых стенок.
+  addBox(g,3.55,.035,.035,accent,0,-.61,faceZ+.045);
+  addBox(g,.34,.13,.045,dark,0,.59,faceZ+.025);
+  addBox(g,.22,.025,.02,accent,0,.59,faceZ+.055);
+  for(const x of [-1.9,1.9])for(const y of [-.55,.55])
+    cylinder(g,.027,.027,.025,trim,x,y,faceZ+.045);
+  for(const side of [-1,1]){
+    for(let n=0;n<8;n++)addBox(g,.035,.62,.025,dark,side*2.105,-.02,-.58+n*.16);
+  }
+  // Низкие ножки не меняют общий плоский силуэт.
+  for(const x of [-1.65,1.65])for(const z of [-.58,.58])
+    addBox(g,.24,.09,.22,rubber,x,-.76,z);
+  g.userData.rotors=rotors;
+  return g;
+}
 function select(i){current=(i+catalog.length)%catalog.length;scene.remove(model);model=build(current);scene.add(model);const d=catalog[current];document.querySelector('#modelNo').textContent='MODEL '+String(current+1).padStart(2,'0')+' / 15';document.querySelector('#modelName').textContent=d.name;document.querySelector('#modelDesc').textContent=d.desc;document.querySelector('#modelType').textContent=d.type;document.querySelector('#modelCooling').textContent=d.cool;document.querySelector('#models').value=String(current);controls.target.set(0,0,0);camera.position.set(5.8,3.8,8.2)}
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,0,0);controls.minDistance=3.5;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.48;
 const selectEl=document.querySelector('#models');catalog.forEach((d,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=String(i+1).padStart(2,'0')+' · '+d.name;selectEl.appendChild(o)});
