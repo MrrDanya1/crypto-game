@@ -60,7 +60,6 @@ function customPropeller(g,x,y,z,r,accent,bladeCount){
   for(let i=0;i<bladeCount;i++){const b=new THREE.Mesh(geo,bladeMat);b.rotation.z=i*Math.PI*2/bladeCount;b.position.z=.02;rotor.add(b)}
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.19,r*.23,.14,36),mat(accent,.65,.2,accent));hub.rotation.x=Math.PI/2;hub.position.z=.06;rotor.add(hub);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(r*.12,24,18),steel);cap.position.z=.14;rotor.add(cap);
-  if(bladeCount===1){const weight=new THREE.Mesh(new THREE.SphereGeometry(r*.075,16,12),accent);weight.position.set(-r*.48,r*.12,.035);rotor.add(weight)}
   rotors.push(rotor);return frame;
 }
 function vents(g,count,x,y,z,spacing,vertical=true,m=dark){for(let i=0;i<count;i++){const o=addBox(g,vertical?.045:.48,vertical?.48:.045,.035,m,x+(vertical?i*spacing:0),y+(vertical?0:i*spacing),z);}}
