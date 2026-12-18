@@ -112,7 +112,7 @@ function build(i){
   for(const x of [-W/2+.2,W/2-.2])for(const y of [-H/2+.18,H/2-.18])
     cylinder(g,.027,.027,.025,trim,x,y,faceZ+.045);
   for(const side of [-1,1]){
-    for(let n=0;n<(isNano?5:8);n++)addBox(g,.035,isNano?.48:.62,.025,dark,side*(W/2+.015),-.02,-(isNano?.4:.58)+n*(isNano?.16:.16));
+    for(let n=0;n<8;n++)addBox(g,.035,.62,.025,dark,side*(W/2+.015),-.02,-.58+n*.16);
   }
   // Низкие ножки не меняют общий плоский силуэт.
   for(const x of [-W*.39,W*.39])for(const z of [-D*.33,D*.33])
