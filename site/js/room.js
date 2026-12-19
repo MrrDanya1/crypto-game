@@ -75,19 +75,46 @@ const room=new THREE.Group();scene.add(room);
 box(room,22,.3,19,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-5.2;z<=5.2;z+=.52)box(room,14,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
-// Rough timber walls
-// Открытая планировка: оставлены пол, задняя и левая стены.
-for(let y=.35;y<3.35;y+=.38){
-  box(room,14,.34,.18,Math.round(y*10)%2?wood:wood2,0,y,-5.45);
-  box(room,.18,.34,10.8,wood,-7,y,0);
+// Открытая планировка: пол, задняя и левая стены из настоящих брёвен.
+const bark=mat(0x795536,0,.96);
+function makeBark(){
+  const c=document.createElement("canvas");c.width=1024;c.height=512;const g=c.getContext("2d");
+  g.fillStyle="#765033";g.fillRect(0,0,1024,512);
+  let seed=812;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let i=0;i<5200;i++){
+    const x=rnd()*1024,y=rnd()*512,len=8+rnd()*150;
+    g.strokeStyle=rnd()>.5?"rgba(29,17,9,.24)":"rgba(205,157,99,.17)";
+    g.lineWidth=.5+rnd()*3;g.beginPath();g.moveTo(x,y);
+    g.bezierCurveTo(x+len*.25,y+(rnd()-.5)*12,x+len*.7,y+(rnd()-.5)*10,x+len,y+(rnd()-.5)*5);g.stroke();
+  }
+  for(let i=0;i<170;i++){
+    const x=rnd()*1024,y=rnd()*512;
+    g.fillStyle="rgba(31,20,12,.18)";g.beginPath();g.ellipse(x,y,2+rnd()*15,1+rnd()*4,rnd(),0,Math.PI*2);g.fill();
+  }
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);t.anisotropy=8;return t;
 }
-for(const z of [-5.35])box(room,.32,3.8,.32,old,-6.85,1.65,z);
-box(room,14,.28,.3,old,0,3.25,-5.35);
-box(room,.3,3.5,.3,old,-6.85,1.7,0);
-// Оставлена только часть скатной крыши со стороны левой стены.
-box(room,8.2,.22,12,old,-2.05,4.35,0,Math.atan2(1.7,4.1));
-for(const z of [-5,0,5])beam(room,[-6.2,3.55,z],[0,5.15,z],.11,old);
-for(let i=0;i<9;i++){const z=-5.1+i*1.25;box(room,2.6,.035,.9,i%3===0?rust:wood,-3.1,4.95,z,.39);box(room,2.6,.035,.9,wood2,3.1,4.95,z,-.39)}
+bark.map=makeBark();
+function logAlongX(x,y,z,length,r,material){
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,length,20,1),material);
+  o.rotation.z=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;room.add(o);return o;
+}
+function logAlongZ(x,y,z,length,r,material){
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,length,20,1),material);
+  o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;room.add(o);return o;
+}
+for(let y=.2;y<=3.05;y+=.43){
+  const m=Math.round(y*10)%2?wood:wood2;
+  logAlongX(0,y,-5.45,14,.245,m);
+  logAlongZ(-6.9,y,0,10.8,.245,m);
+}
+// Corner posts and heavy top beams join the log walls.
+for(const z of [-5.45])box(room,.38,3.5,.38,old,-6.9,1.65,z);
+logAlongX(0,3.38,-5.45,14,.25,old);
+logAlongZ(-6.9,3.38,0,10.8,.25,old);
+// Оставлена одна цельная половина скатной крыши. Без отдельных летающих досок.
+const roof=box(room,8.2,.24,12,old,-2.05,4.35,0,Math.atan2(1.7,4.1));
+roof.material=old;
+for(const z of [-5,0,5])beam(room,[-6.2,3.55,z],[0,5.15,z],.13,old);
 // Small dusty side window
 
 // Workbench, crates and tools
@@ -103,9 +130,14 @@ function rack(x,z){const g=new THREE.Group();g.position.set(x,0,z);room.add(g);f
 rack(-2.2,-3.9);rack(2.2,-3.9);
 // Fuse box, cables, hanging bulb and scattered shed clutter
 box(room,.75,1.1,.25,mat(0x66665a,.45,.6),5.9,1.4,-4.9);box(room,.55,.72,.04,black,5.9,1.4,-4.72);for(let i=0;i<5;i++)box(room,.38,.025,.03,metal,5.9,1.12+i*.13,-4.68);
-for(const x of [-.8,.8]){beam(room,[x,2.8,-5.25],[x,2.1,-4.3],.035,black);beam(room,[x,2.1,-4.3],[x,1.8,-3.8],.035,black)}
-const shade=new THREE.Mesh(new THREE.ConeGeometry(.42,.28,24,1,true),mat(0x48483d,.6,.5));shade.position.set(-1,3.65,.4);shade.rotation.x=Math.PI;room.add(shade);
-const bulbMesh=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),mat(0xffd18a,0,.2,0xffa52f));bulbMesh.position.set(-1,3.48,.4);room.add(bulbMesh);
+// Кабель аккуратно выходит из нижней стороны крыши и держит лампу.
+beam(room,[-1,4.78,.4],[-1,3.83,.4],.025,black);
+const socket=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,16),metal);socket.position.set(-1,3.79,.4);room.add(socket);
+const shade=new THREE.Mesh(new THREE.CylinderGeometry(.17,.43,.28,32,1,true),mat(0x48483d,.62,.48));
+shade.position.set(-1,3.62,.4);room.add(shade);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(.42,.025,8,32),metal);rim.position.set(-1,3.48,.4);room.add(rim);
+const bulbMesh=new THREE.Mesh(new THREE.SphereGeometry(.12,20,16),mat(0xffd18a,0,.2,0xffa52f));bulbMesh.position.set(-1,3.43,.4);room.add(bulbMesh);
+bulbLight.position.set(-1,3.48,.4);
 box(room,2.4,.12,.18,wood2,4.8,.18,2.8,.13);box(room,1.6,.12,.18,old,4.2,.32,3.1,-.1);
 const bucket=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.55,20),mat(0x666b61,.5,.75));bucket.position.set(5,.25,2.5);room.add(bucket);
 box(room,.8,.35,.55,rust,-5.8,.3,1.3);box(room,.8,.08,.55,metal,-5.8,.52,1.3);
