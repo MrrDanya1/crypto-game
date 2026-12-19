@@ -114,7 +114,7 @@ logAlongZ(-5.0,3.42,0,7.7,.25,old);
 
 // Простая открытая обрешётка вместо сплошной крыши:
 // две продольные балки и три поперечные.
-const roofWood=mat(0x68472d,0,.96);
+const roofWood=mat(0x68472d,0,.96);roofWood.transparent=true;roofWood.opacity=.4;roofWood.depthWrite=false;
 logAlongX(0,3.72,-3.85,10.25,.13,roofWood);
 logAlongX(0,3.72,3.85,10.25,.13,roofWood);
 for(const x of [-4.75,0,4.75])logAlongZ(x,3.72,0,7.85,.13,roofWood);
