@@ -103,9 +103,9 @@ function logAlongZ(x,y,z,length,r,material){
   o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;room.add(o);return o;
 }
 for(let y=.2;y<=3.05;y+=.43){
-  const m=Math.round(y*10)%2?wood:wood2;
-  logAlongX(0,y,-5.45,14,.245,m);
-  logAlongZ(-6.9,y,0,10.8,.245,m);
+  const logMat=bark.clone();logMat.color.setHex(Math.round(y*10)%2?0xffffff:0xd9b991);
+  logAlongX(0,y,-5.45,14,.245,logMat);
+  logAlongZ(-6.9,y,0,10.8,.245,logMat);
 }
 // Corner posts and heavy top beams join the log walls.
 for(const z of [-5.45])box(room,.38,3.5,.38,old,-6.9,1.65,z);
