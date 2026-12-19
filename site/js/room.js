@@ -140,7 +140,7 @@ function cabinet(cx){
  for(const x of [-w/2,w/2])for(const y of [.8,2.02])box(g,.07,.07,d-.12,rust,x,y,0);
 }
 for(const x of [-3.45,0,3.45])cabinet(x);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*.49;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*.49;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
 document.querySelector('#overview').onclick=()=>{camera.position.set(15,10,19);controls.target.set(0,1.7,0);active('overview')};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,6.5,20);controls.target.set(0,1.7,0);active('front')};
