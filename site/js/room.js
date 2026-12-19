@@ -76,54 +76,38 @@ box(room,10.8,.3,8.6,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-4;z<=4;z+=.52)box(room,10.4,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
 
-// Природное окружение вокруг сарая: трава, деревья, кусты и камни.
-const meadowMat=mat(0x405238,0,.99);
-ground.material=meadowMat;
-const pathMat=mat(0x77664a,0,.98);
-const path=new THREE.Mesh(new THREE.PlaneGeometry(4.2,15),pathMat);
-path.rotation.x=-Math.PI/2;path.position.set(6.7,-.465,5.2);path.rotation.z=-.12;path.receiveShadow=true;scene.add(path);
+// Природное окружение: детализированный луг, лесная опушка и камни.
 const natureRand=seeded(9017);
+const meadowCanvas=document.createElement("canvas");meadowCanvas.width=meadowCanvas.height=1024;
+const meadowCtx=meadowCanvas.getContext("2d");meadowCtx.fillStyle="#405b36";meadowCtx.fillRect(0,0,1024,1024);
+for(let i=0;i<14500;i++){const x=natureRand()*1024,y=natureRand()*1024,r=2+natureRand()*22;meadowCtx.fillStyle=natureRand()>.48?"rgba(135,153,83,.12)":"rgba(20,42,23,.16)";meadowCtx.beginPath();meadowCtx.ellipse(x,y,r,r*(.25+natureRand()*.5),natureRand(),0,Math.PI*2);meadowCtx.fill()}
+for(let i=0;i<18000;i++){const x=natureRand()*1024,y=natureRand()*1024;meadowCtx.strokeStyle=natureRand()>.5?"rgba(174,184,105,.24)":"rgba(18,43,22,.24)";meadowCtx.lineWidth=.6+natureRand()*1.1;meadowCtx.beginPath();meadowCtx.moveTo(x,y);meadowCtx.lineTo(x+(natureRand()-.5)*5,y-2-natureRand()*9);meadowCtx.stroke()}
+const meadowTex=new THREE.CanvasTexture(meadowCanvas);meadowTex.colorSpace=THREE.SRGBColorSpace;meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;meadowTex.repeat.set(8,8);meadowTex.anisotropy=8;
+ground.material=mat(0xffffff,0,.98);ground.material.map=meadowTex;ground.material.needsUpdate=true;
+const natureBark=mat(0x65452d),barkCanvas=document.createElement("canvas");barkCanvas.width=256;barkCanvas.height=512;
+const barkCtx=barkCanvas.getContext("2d");barkCtx.fillStyle="#65452d";barkCtx.fillRect(0,0,256,512);
+for(let i=0;i<950;i++){const x=natureRand()*256,y=natureRand()*512;barkCtx.strokeStyle=natureRand()>.5?"rgba(24,14,8,.35)":"rgba(190,139,82,.22)";barkCtx.lineWidth=.5+natureRand()*2;barkCtx.beginPath();barkCtx.moveTo(x,y);barkCtx.lineTo(x+(natureRand()-.5)*7,y+8+natureRand()*48);barkCtx.stroke()}
+const barkTex=new THREE.CanvasTexture(barkCanvas);barkTex.colorSpace=THREE.SRGBColorSpace;natureBark.map=barkTex;
 const grassMats=[mat(0x536d3d),mat(0x607a43),mat(0x71834b),mat(0x3e5b35)];
-for(let i=0;i<190;i++){
- const x=(natureRand()-.5)*46,z=(natureRand()-.5)*42;
- if(Math.abs(x)<7&&Math.abs(z)<6)continue;
- const h=.16+natureRand()*.32;
- const tuft=new THREE.Group();tuft.position.set(x,-.45,z);
- for(let j=0;j<3;j++){
-  const blade=new THREE.Mesh(new THREE.ConeGeometry(.045,h,4),grassMats[Math.floor(natureRand()*grassMats.length)]);
-  blade.position.set((natureRand()-.5)*.16,h*.45,(natureRand()-.5)*.16);
-  blade.rotation.z=(natureRand()-.5)*.5;tuft.add(blade);
- }
- scene.add(tuft);
-}
-function tree(x,z,scale=1){
- const g=new THREE.Group();g.position.set(x,-.45,z);g.scale.setScalar(scale);scene.add(g);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.34,3.2,8),mat(0x60432d));
- trunk.position.y=1.6;trunk.castShadow=true;g.add(trunk);
- const leaves=[mat(0x355438),mat(0x466642),mat(0x526f45)];
- for(const [yy,rr] of [[2.7,1.35],[3.65,1.05],[4.4,.72]]){
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,1),leaves[Math.floor(natureRand()*leaves.length)]);
-  crown.position.set((natureRand()-.5)*.3,yy,0);crown.castShadow=true;g.add(crown);
- }
- return g;
-}
-for(const p of [[-13,-11,1.15],[-9,-17,.9],[0,-17,1.1],[12,-13,1.2],[16,-4,1.05],[15,9,1.15],[10,17,.95],[-10,12,1.1],[-17,3,.9]])tree(...p);
-const bushMat=[mat(0x3b5937),mat(0x4e6a3d),mat(0x607744)];
-for(const [x,z] of [[-8,-5],[-10,2],[-8,10],[9,-8],[12,3],[10,12],[-13,-7],[3,15]]){
- const b=new THREE.Group();b.position.set(x,-.42,z);scene.add(b);
- for(let i=0;i<5;i++){
-  const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.48+natureRand()*.24,1),bushMat[i%3]);
-  leaf.position.set((natureRand()-.5)*.8,.35+natureRand()*.45,(natureRand()-.5)*.8);leaf.castShadow=true;b.add(leaf);
- }
-}
+for(let i=0;i<440;i++){const x=(natureRand()-.5)*48,z=(natureRand()-.5)*44;if(Math.abs(x)<7&&Math.abs(z)<6)continue;const h=.14+natureRand()*.36,tuft=new THREE.Group();tuft.position.set(x,-.45,z);for(let j=0;j<4;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.035+natureRand()*.025,h*(.65+natureRand()*.5),4),grassMats[Math.floor(natureRand()*grassMats.length)]);blade.position.set((natureRand()-.5)*.2,h*.35,(natureRand()-.5)*.2);blade.rotation.z=(natureRand()-.5)*.65;tuft.add(blade)}scene.add(tuft)}
+function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,-.45,z);g.scale.setScalar(scale);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.34,3.5,10),natureBark);trunk.position.y=1.75;trunk.castShadow=true;g.add(trunk);const leaves=[mat(0x294a30),mat(0x3d6038),mat(0x527443),mat(0x617c49)];for(const [yy,rr,dx,dz] of [[2.65,1.35,0,0],[3.55,1.08,.45,.12],[3.7,1.12,-.55,-.12],[4.45,.78,.05,0]]){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,2),leaves[Math.floor(natureRand()*leaves.length)]);crown.position.set(dx,yy,dz);crown.scale.set(1,.9,1);crown.castShadow=true;g.add(crown)}return g}
+for(const p of [[-15,-11,1.15],[-10,-18,.9],[0,-19,1.1],[13,-15,1.2],[18,-5,1.05],[16,10,1.15],[9,19,.95],[-11,14,1.1],[-19,3,.9]])tree(...p);
+const bushMat=[mat(0x345535),mat(0x496b3c),mat(0x66804a)];
+for(const [x,z] of [[-8,-5],[-10,2],[-8,10],[9,-8],[12,3],[10,12],[-13,-7],[3,15]]){const b=new THREE.Group();b.position.set(x,-.42,z);scene.add(b);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+natureRand()*.32,1),bushMat[i%3]);leaf.position.set((natureRand()-.5)*1.0,.3+natureRand()*.55,(natureRand()-.5)*.9);leaf.castShadow=true;b.add(leaf)}}
 const stoneMat=mat(0x77796d,0,.95);
-for(let i=0;i<24;i++){
- const x=(natureRand()-.5)*34,z=(natureRand()-.5)*30;
- if(Math.abs(x)<7&&Math.abs(z)<6)continue;
- const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+natureRand()*.3,0),stoneMat);
- stone.position.set(x,-.36,z);stone.scale.y=.55;stone.rotation.set(natureRand(),natureRand(),natureRand());stone.castShadow=true;scene.add(stone);
-}
-
+for(let i=0;i<30;i++){const x=(natureRand()-.5)*36,z=(natureRand()-.5)*32;if(Math.abs(x)<7&&Math.abs(z)<6)continue;const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+natureRand()*.3,1),stoneMat);stone.position.set(x,-.36,z);stone.scale.set(1,.55,.85);stone.rotation.set(natureRand(),natureRand(),natureRand());stone.castShadow=true;scene.add(stone)}
+// Медведь спокойно проходит вдали между деревьями.
+const bear=new THREE.Group();scene.add(bear);bear.position.set(-15,-.43,-13.8);
+const bearBrown=mat(0x49301f),bearLight=mat(0x68462c),bearDark=mat(0x211810);
+function bearBall(parent,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+bearBall(bear,bearBrown,0,.95,0,1.05,.63,.48);bearBall(bear,bearLight,.78,1.2,.02,.48,.43,.4);bearBall(bear,bearDark,1.13,1.04,.27,.25,.18,.22);
+for(const z of [-.29,.29])bearBall(bear,bearDark,.93,1.48,z,.14,.16,.13);
+bearBall(bear,bearDark,1.04,1.28,.37,.045,.045,.035);
+const bearLegs=[];for(const x of [-.65,.65])for(const z of [-.3,.3]){const leg=new THREE.Group();leg.position.set(x,.67,z);bear.add(leg);bearBall(leg,bearBrown,0,-.3,0,.2,.43,.19);bearLegs.push(leg)}
+bear.scale.setScalar(.9);
+// Птицы пролетают над лесной опушкой и машут крыльями.
+const birds=[],birdMat=mat(0x242b2a,.05,.85);
+for(let i=0;i<5;i++){const bird=new THREE.Group(),wingL=new THREE.Mesh(new THREE.BoxGeometry(.48,.035,.13),birdMat),wingR=new THREE.Mesh(new THREE.BoxGeometry(.48,.035,.13),birdMat);wingL.position.x=-.25;wingR.position.x=.25;bird.add(wingL,wingR);scene.add(bird);birds.push({bird,wingL,wingR,offset:i*.85})}
 // Открытая планировка: пол, задняя и левая стены из настоящих брёвен.
 const bark=mat(0x795536,0,.96);
 function makeBark(){
@@ -202,5 +186,12 @@ const buttons=[...document.querySelectorAll('button')];function active(id){butto
 document.querySelector('#overview').onclick=()=>{camera.position.set(15,10,19);controls.target.set(0,1.7,0);active('overview')};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,6.5,20);controls.target.set(0,1.7,0);active('front')};
 document.querySelector('#inside').onclick=()=>{camera.position.set(10,6,17);controls.target.set(0,1.6,-1.8);active('inside')};
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const t=clock.getElapsedTime();
+ bear.position.x=-15+(t*1.15%30);bear.position.y=-.43+Math.abs(Math.sin(t*5))*.025;bear.rotation.y=Math.PI/2;
+ bearLegs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*7+(i%2)*Math.PI+(i>1?Math.PI:0))*.38});
+ birds.forEach(({bird,wingL,wingR,offset})=>{bird.position.set(-13+((t*1.25+offset*2)%27),7.2+Math.sin(t*1.8+offset)*.45,-10-offset*.8);wingL.rotation.z=Math.sin(t*9+offset)*.65;wingR.rotation.z=-Math.sin(t*9+offset)*.65});
+ controls.update();renderer.render(scene,camera);
+}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
