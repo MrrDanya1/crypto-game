@@ -122,12 +122,11 @@ function build(i){
     fan(g,-1.15,0,faceZ,.48,d.accent,1);
     fan(g,1.15,0,faceZ,.48,d.accent,1);
   }else if(shape===14){
-    // Quantum: четыре вентилятора в шахматной компоновке, как на эскизе.
-    // Верхний ряд смещён вправо относительно нижнего.
-    fan(g,-.62,.34,faceZ,.30,d.accent,7);
-    fan(g,1.18,.34,faceZ,.30,d.accent,7);
-    fan(g,-1.18,-.34,faceZ,.30,d.accent,7);
-    fan(g,.62,-.34,faceZ,.30,d.accent,7);
+    // Quantum: правая половина зеркально повторяет левую относительно центра.
+    for(const x of [-.95,.95]){
+      fan(g,x,.34,faceZ,.30,d.accent,7);
+      fan(g,x,-.34,faceZ,.30,d.accent,7);
+    }
   }else if(shape===4||shape===10){
     fan(g,-1.15,0,faceZ,.34,d.accent,8);
     fan(g,1.15,0,faceZ,.34,d.accent,8);
