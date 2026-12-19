@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b18);scene.fog=new THREE.Fog(0x171b18,20,48);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(13,9,16);
+const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b18);scene.fog=new THREE.Fog(0x171b18,14,32);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(10,7,12);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc8d4c0,0x29251d,1.8));const sun=new THREE.DirectionalLight(0xffe6bd,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const bulbLight=new THREE.PointLight(0xffc879,38,13);bulbLight.position.set(-1,4.2,.4);scene.add(bulbLight);const glow=new THREE.PointLight(0x75b96a,12,9);glow.position.set(1,2,-3);scene.add(glow);
+const glow=new THREE.PointLight(0x75b96a,8,7);glow.position.set(1,2,-2);scene.add(glow);
 const mat=(c,m=0,r=.8,e=0)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e,emissiveIntensity:.7});
 // Детальные PBR-текстуры: отдельные карты цвета, рельефа и шероховатости.
 function seeded(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
@@ -72,8 +72,8 @@ applyWood(wood,"wall",11,1.6,1);applyWood(wood2,"wall",29,1.4,1);applyWood(old,"
 function box(p,w,h,d,m,x,y,z,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function beam(p,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);return o}
 const room=new THREE.Group();scene.add(room);
-box(room,22,.3,19,mat(0x292a22,0,.98),0,-.3,0);
-for(let z=-5.2;z<=5.2;z+=.52)box(room,14,.12,.48,floorMat,0,-.08,z);
+box(room,10.8,.3,8.6,mat(0x292a22,0,.98),0,-.3,0);
+for(let z=-4;z<=4;z+=.52)box(room,10.4,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
 // Открытая планировка: пол, задняя и левая стены из настоящих брёвен.
 const bark=mat(0x795536,0,.96);
@@ -102,49 +102,44 @@ function logAlongZ(x,y,z,length,r,material){
   const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,length,20,1),material);
   o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;room.add(o);return o;
 }
-for(let y=.2;y<=3.05;y+=.43){
+for(let y=.2;y<=3.25;y+=.43){
   const logMat=bark.clone();logMat.color.setHex(Math.round(y*10)%2?0xffffff:0xd9b991);
-  logAlongX(0,y,-5.45,14,.245,logMat);
-  logAlongZ(-6.9,y,0,10.8,.245,logMat);
+  logAlongX(0,y,-3.85,10.2,.245,logMat);
+  logAlongZ(-5.0,y,0,7.7,.245,logMat);
 }
-// Corner posts and heavy top beams join the log walls.
-for(const z of [-5.45])box(room,.38,3.5,.38,old,-6.9,1.65,z);
-logAlongX(0,3.38,-5.45,14,.25,old);
-logAlongZ(-6.9,3.38,0,10.8,.25,old);
-// Оставлена одна цельная половина скатной крыши. Без отдельных летающих досок.
-const roof=box(room,8.2,.24,12,old,-2.05,4.35,0,Math.atan2(1.7,4.1));
-roof.material=old;
-for(const z of [-5,0,5])beam(room,[-6.2,3.55,z],[0,5.15,z],.13,old);
-// Small dusty side window
+// Компактные стены, сарай полностью открыт сверху.
+box(room,.38,3.55,.38,old,-5.0,1.55,-3.85);
+logAlongX(0,3.42,-3.85,10.2,.25,old);
+logAlongZ(-5.0,3.42,0,7.7,.25,old);
 
-// Workbench, crates and tools
-box(room,3.2,.16,1.25,wood2,-4.7,1.35,-1.8);for(const x of [-6,-3.4])box(room,.16,1.3,.16,old,x,.68,-1.8);
-box(room,1.1,.9,.75,old,-5.7,.55,-3.25);box(room,.9,.65,.7,wood2,-4.55,.42,-3.35);
-for(let i=0;i<5;i++)box(room,.08,.8,.08,metal,-5.7+i*.16,1.85,-1.8);
-box(room,.7,.08,.5,metal,-4.2,1.48,-1.65);beam(room,[-4.2,1.5,-1.65],[-4.2,2.05,-1.65],.035,rust);
-// Four compact ASICs on two wooden/metal racks
-function miner(parent,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);box(g,2.35,.64,.92,dark,0,0,0);box(g,2.25,.53,.055,black,0,0,.49);
-for(const fx of [-.65,.65]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,8,28),metal);ring.position.set(fx,0,.53);g.add(ring);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.06,18),green);hub.rotation.x=Math.PI/2;hub.position.set(fx,0,.54);g.add(hub);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const blade=box(g,.055,.2,.022,metal,fx+Math.cos(a)*.1,Math.sin(a)*.1,.54);blade.rotation.z=a+.35}}
-box(g,1.9,.025,.02,green,0,-.22,.54);box(g,.18,.07,.025,green,.92,.17,.54);for(const xx of [-.9,.9])box(g,.13,.1,.15,black,xx,-.36,0);return g}
-function rack(x,z){const g=new THREE.Group();g.position.set(x,0,z);room.add(g);for(const xx of [-1.4,1.4])for(const zz of [-.48,.48])box(g,.09,2.8,.09,metal,xx,1.4,zz);for(const y of [.35,1.55,2.75])box(g,2.95,.1,1.05,wood2,0,y,0);miner(g,0,.82,0);miner(g,0,2.02,0)}
-rack(-2.2,-3.9);rack(2.2,-3.9);
-// Fuse box, cables, hanging bulb and scattered shed clutter
-box(room,.75,1.1,.25,mat(0x66665a,.45,.6),5.9,1.4,-4.9);box(room,.55,.72,.04,black,5.9,1.4,-4.72);for(let i=0;i<5;i++)box(room,.38,.025,.03,metal,5.9,1.12+i*.13,-4.68);
-// Кабель аккуратно выходит из нижней стороны крыши и держит лампу.
-beam(room,[-1,4.78,.4],[-1,3.83,.4],.025,black);
-const socket=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.16,16),metal);socket.position.set(-1,3.79,.4);room.add(socket);
-const shade=new THREE.Mesh(new THREE.CylinderGeometry(.17,.43,.28,32,1,true),mat(0x48483d,.62,.48));
-shade.position.set(-1,3.62,.4);room.add(shade);
-const rim=new THREE.Mesh(new THREE.TorusGeometry(.42,.025,8,32),metal);rim.position.set(-1,3.48,.4);room.add(rim);
-const bulbMesh=new THREE.Mesh(new THREE.SphereGeometry(.12,20,16),mat(0xffd18a,0,.2,0xffa52f));bulbMesh.position.set(-1,3.43,.4);room.add(bulbMesh);
-bulbLight.position.set(-1,3.48,.4);
-box(room,2.4,.12,.18,wood2,4.8,.18,2.8,.13);box(room,1.6,.12,.18,old,4.2,.32,3.1,-.1);
-const bucket=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.55,20),mat(0x666b61,.5,.75));bucket.position.set(5,.25,2.5);room.add(bucket);
-box(room,.8,.35,.55,rust,-5.8,.3,1.3);box(room,.8,.08,.55,metal,-5.8,.52,1.3);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=7;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*.49;
+// Три полки, на каждой по два ASIC.
+function miner(parent,x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ box(g,2.25,.58,.86,dark,0,0,0);box(g,2.17,.48,.055,black,0,0,.46);
+ for(const fx of [-.65,.65]){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.21,.032,8,28),metal);ring.position.set(fx,0,.50);g.add(ring);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.06,18),green);hub.rotation.x=Math.PI/2;hub.position.set(fx,0,.51);g.add(hub);
+  for(let i=0;i<7;i++){const ang=i*Math.PI*2/7;const blade=box(g,.05,.18,.02,metal,fx+Math.cos(ang)*.1,Math.sin(ang)*.1,.51);blade.rotation.z=ang+.35}
+ }
+ box(g,1.8,.025,.02,green,0,-.2,.51);box(g,.16,.06,.025,green,.9,.15,.51);
+ for(const xx of [-.88,.88])box(g,.12,.09,.13,black,xx,-.32,0);
+ return g;
+}
+function rack(){
+ const g=new THREE.Group();g.position.set(0,0,-2.45);room.add(g);
+ for(const xx of [-2.65,2.65])for(const zz of [-.48,.48])box(g,.1,3.25,.1,metal,xx,1.65,zz);
+ for(const y of [.48,1.58,2.68]){
+  box(g,5.45,.12,1.12,wood2,0,y,0);
+  box(g,5.35,.035,.08,metal,0,y+.075,.48);
+  miner(g,-1.22,y+.37,0);miner(g,1.22,y+.37,0);
+ }
+ for(const xx of [-2.65,2.65])for(const y of [.95,2.05])box(g,.12,.08,1.05,rust,xx,y,0);
+}
+rack();
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
-document.querySelector('#overview').onclick=()=>{camera.position.set(13,9,16);controls.target.set(0,2,0);active('overview')};
-document.querySelector('#front').onclick=()=>{camera.position.set(0,4,19);controls.target.set(0,2,0);active('front')};
-document.querySelector('#inside').onclick=()=>{camera.position.set(10,6,-11);controls.target.set(0,1.8,-2.5);active('inside')};
+document.querySelector('#overview').onclick=()=>{camera.position.set(10,7,12);controls.target.set(0,1.7,0);active('overview')};
+document.querySelector('#front').onclick=()=>{camera.position.set(0,4.5,13);controls.target.set(0,1.7,0);active('front')};
+document.querySelector('#inside').onclick=()=>{camera.position.set(7,4.8,-8);controls.target.set(0,1.6,-2.3);active('inside')};
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
