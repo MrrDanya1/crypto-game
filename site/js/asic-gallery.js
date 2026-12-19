@@ -118,9 +118,9 @@ function build(i){
     customPropeller(g,0,0,faceZ,.52,d.accent,2);
     addBox(g,1.35,.055,.035,accent,0,-.62,faceZ+.025);
   }else if(shape===12){
-    // Matrix: два отдельных вентилятора, каждый с одной широкой лопастью.
-    customPropeller(g,-1.05,0,faceZ,.42,d.accent,1);
-    customPropeller(g,1.05,0,faceZ,.42,d.accent,1);
+    // Matrix: два отдельных круглых вентилятора, каждый с одной широкой лопастью.
+    fan(g,-1.05,0,faceZ,.43,d.accent,1);
+    fan(g,1.05,0,faceZ,.43,d.accent,1);
   }else if(shape===14){
     for(const y of [-.32,.32])for(const x of [-1.05,1.05])fan(g,x,y,faceZ,.26,d.accent,7);
     addBox(g,.42,.13,.04,accent,0,0,faceZ+.02);
