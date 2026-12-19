@@ -112,7 +112,7 @@ box(room,.38,3.55,.38,old,-5.0,1.55,-3.85);
 logAlongX(0,3.42,-3.85,10.2,.25,old);
 logAlongZ(-5.0,3.42,0,7.7,.25,old);
 
-// Три полки, на каждой по два ASIC.
+// Три отдельных шкафа, в каждом по два ASIC.
 function miner(parent,x,y,z){
  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
  box(g,2.25,.58,.86,dark,0,0,0);box(g,2.17,.48,.055,black,0,0,.46);
@@ -125,17 +125,21 @@ function miner(parent,x,y,z){
  for(const xx of [-.88,.88])box(g,.12,.09,.13,black,xx,-.32,0);
  return g;
 }
-function rack(){
- const g=new THREE.Group();g.position.set(0,0,-2.45);room.add(g);
- for(const xx of [-2.65,2.65])for(const zz of [-.48,.48])box(g,.1,3.25,.1,metal,xx,1.65,zz);
- for(const y of [.48,1.58,2.68]){
-  box(g,5.45,.12,1.12,wood2,0,y,0);
-  box(g,5.35,.035,.08,metal,0,y+.075,.48);
-  miner(g,-1.22,y+.37,0);miner(g,1.22,y+.37,0);
+function cabinet(cx){
+ const g=new THREE.Group();g.position.set(cx,0,-2.55);room.add(g);
+ const w=2.75,d=1.28,h=2.85;
+ // Metal frame and two separate shelves for two miners.
+ for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])box(g,.09,h,.09,metal,x,h/2,z);
+ for(const y of [.12,1.48,2.78])box(g,w,.1,d,wood2,0,y,0);
+ for(const y of [.78,2.02]){
+  box(g,w-.16,.055,.12,metal,0,y-.31,d/2-.08);
+  miner(g,0,y,0);
  }
- for(const xx of [-2.65,2.65])for(const y of [.95,2.05])box(g,.12,.08,1.05,rust,xx,y,0);
+ // Rear crossbars and side braces make each unit read as an independent cabinet.
+ for(const y of [.18,1.48,2.72])box(g,w-.12,.07,.07,rust,0,y,-d/2+.06);
+ for(const x of [-w/2,w/2])for(const y of [.8,2.02])box(g,.07,.07,d-.12,rust,x,y,0);
 }
-rack();
+for(const x of [-3.45,0,3.45])cabinet(x);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
 document.querySelector('#overview').onclick=()=>{camera.position.set(10,7,12);controls.target.set(0,1.7,0);active('overview')};
