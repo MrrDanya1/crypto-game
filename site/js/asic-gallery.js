@@ -62,7 +62,7 @@ function customPropeller(g,x,y,z,r,accent,bladeCount){
   const cap=new THREE.Mesh(new THREE.SphereGeometry(r*.12,24,18),steel);cap.position.z=.14;rotor.add(cap);
   rotors.push(rotor);return frame;
 }
-function vents(g,count,x,y,z,spacing,vertical=true,m=dark){for(let i=0;i<count;i++){const o=addBox(g,vertical?.045:.48,vertical?.48:.045,.035,m,x+(vertical?i*spacing:0),y+(vertical?0:i*spacing),z);}}
+function vents(g,count,x,y,z,spacing,vertical=true,m=dark){for(let i=0;i<count;i++){const o=addBox(g,vertical ? .045 : .48,vertical ? .48 : .045,.035,m,x+(vertical?i*spacing:0),y+(vertical?0:i*spacing),z);}}
 function tube(g,a,b,r,m){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(end,start);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),12),m);mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;g.add(mesh)}
 function build(i){
   rotors=[];
