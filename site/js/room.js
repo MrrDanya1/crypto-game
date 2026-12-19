@@ -134,8 +134,8 @@ function miner(parent,x,y,z){
  return g;
 }
 function cabinet(cx){
- const g=new THREE.Group();g.position.set(cx,0,-2.55);room.add(g);
- const w=2.75,d=1.28,h=2.85;
+ const g=new THREE.Group();g.position.set(cx,0,-.25);room.add(g);
+ const w=3.0,d=1.5,h=3.0;
  // Metal frame and two separate shelves for two miners.
  for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])box(g,.09,h,.09,metal,x,h/2,z);
  for(const y of [.12,1.48,2.78])box(g,w,.1,d,wood2,0,y,0);
@@ -147,7 +147,7 @@ function cabinet(cx){
  for(const y of [.18,1.48,2.72])box(g,w-.12,.07,.07,rust,0,y,-d/2+.06);
  for(const x of [-w/2,w/2])for(const y of [.8,2.02])box(g,.07,.07,d-.12,rust,x,y,0);
 }
-for(const x of [-3.45,0,3.45])cabinet(x);
+for(const x of [-3.3,0,3.3])cabinet(x);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*.49;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
 document.querySelector('#overview').onclick=()=>{camera.position.set(15,10,19);controls.target.set(0,1.7,0);active('overview')};
