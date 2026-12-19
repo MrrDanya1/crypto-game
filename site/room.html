@@ -1,22 +1,14 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b12"><title>CRYPTOCHAIN — Mining Room</title>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b12"><title>CRYPTOCHAIN — Старый сарай</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#e8f4ff;font-family:Inter,system-ui,Arial,sans-serif}#scene{position:fixed;inset:0}canvas{display:block}
-header{position:fixed;z-index:2;top:17px;left:18px;pointer-events:none}.brand{font-size:11px;letter-spacing:4px;color:#22efbd;font-weight:800}h1{font-size:clamp(20px,4vw,30px);margin:7px 0}.sub{font-size:12px;color:#8293a8}
-.panel{position:fixed;z-index:2;right:18px;top:18px;width:205px;padding:14px;border:1px solid #24413f;border-radius:13px;background:#08131ddd;backdrop-filter:blur(12px)}.panel h2{margin:0 0 10px;color:#22efbd;font-size:12px;letter-spacing:1px}.stat{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #1b3037;font-size:11px}.stat span{color:#8293a8}
-nav{position:fixed;z-index:2;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px;border:1px solid #24413f;border-radius:13px;background:#08131ddd}button{border:1px solid #2b454d;border-radius:8px;padding:10px 12px;background:#10202a;color:#d9e8ef;font-size:11px;font-weight:700}button.active,button:hover{border-color:#22efbd;color:#22efbd}.hint{position:fixed;z-index:2;bottom:75px;left:50%;transform:translateX(-50%);font-size:10px;color:#8293a8;white-space:nowrap}
-@media(max-width:600px){header{top:11px;left:12px}.panel{top:auto;right:12px;bottom:78px;width:150px;padding:9px}.panel h2{font-size:10px}.stat{font-size:9px;padding:5px 0}nav{bottom:10px;width:calc(100% - 24px);justify-content:center}button{padding:10px 8px;flex:1}.hint{bottom:64px;font-size:9px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8f4ed;font-family:Inter,system-ui,Arial,sans-serif}#scene{position:fixed;inset:0}canvas{display:block}
+header{position:fixed;z-index:2;top:16px;left:18px;pointer-events:none}.brand{font-size:11px;letter-spacing:4px;color:#a6d77b;font-weight:800}h1{font-size:clamp(20px,4vw,30px);margin:7px 0}.sub{font-size:12px;color:#a2a99c}
+.panel{position:fixed;z-index:2;right:18px;top:18px;width:195px;padding:14px;border:1px solid #4a503d;border-radius:13px;background:#151a13dd;backdrop-filter:blur(12px)}.panel h2{margin:0 0 10px;color:#b8df86;font-size:12px;letter-spacing:1px}.stat{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #343b2d;font-size:11px}.stat span{color:#a2a99c}
+nav{position:fixed;z-index:2;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px;border:1px solid #4a503d;border-radius:13px;background:#151a13e8}button{border:1px solid #59604a;border-radius:8px;padding:10px 12px;background:#252d20;color:#e2ead8;font-size:11px;font-weight:700}button.active,button:hover{border-color:#b8df86;color:#c9ef9c}.hint{position:fixed;z-index:2;bottom:75px;left:50%;transform:translateX(-50%);font-size:10px;color:#a2a99c;white-space:nowrap}
+@media(max-width:600px){header{top:11px;left:12px}.panel{top:auto;right:12px;bottom:78px;width:148px;padding:9px}.panel h2{font-size:10px}.stat{font-size:9px;padding:5px 0}nav{bottom:10px;width:calc(100% - 24px);justify-content:center}button{padding:10px 8px;flex:1}.hint{bottom:64px;font-size:9px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-</head>
-<body>
-<div id="scene"></div>
-<header><div class="brand">CRYPTOCHAIN / FACILITY 01</div><h1>МАЙНИНГ-ФЕРМА</h1><div class="sub">3D-помещение · 6 ASIC-устройств</div></header>
-<aside class="panel"><h2>СТАТУС ФЕРМЫ</h2><div class="stat"><span>Устройства</span><b>06 / 06</b></div><div class="stat"><span>Состояние</span><b style="color:#22efbd">ONLINE</b></div><div class="stat"><span>Охлаждение</span><b>АКТИВНО</b></div><div class="stat"><span>Помещение</span><b>SECTOR 01</b></div></aside>
-<div class="hint">Вращай сцену пальцем · масштабируй двумя пальцами</div>
-<nav><button id="overview" class="active">Обзор</button><button id="front">Спереди</button><button id="top">Сверху</button></nav>
-<script type="module" src="js/room.js"></script>
-</body></html>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<div id="scene"></div><header><div class="brand">CRYPTOCHAIN / LOCATION 01</div><h1>СТАРЫЙ САРАЙ</h1><div class="sub">Первая майнинг-точка · Начальный уровень</div></header>
+<aside class="panel"><h2>СОСТОЯНИЕ ЛОКАЦИИ</h2><div class="stat"><span>Вместимость</span><b>6 ASIC</b></div><div class="stat"><span>Установлено</span><b>4 / 6</b></div><div class="stat"><span>Электричество</span><b>СЕТЬ</b></div><div class="stat"><span>Уровень</span><b>СТАРТ</b></div></aside>
+<div class="hint">Вращай сцену пальцем · масштабируй двумя пальцами</div><nav><button id="overview" class="active">Обзор</button><button id="front">Вход</button><button id="inside">Стеллажи</button></nav>
+<script type="module" src="js/room.js?v=shed-1"></script></body></html>
