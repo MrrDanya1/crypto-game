@@ -6,35 +6,69 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 scene.add(new THREE.HemisphereLight(0xc8d4c0,0x29251d,1.8));const sun=new THREE.DirectionalLight(0xffe6bd,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const bulbLight=new THREE.PointLight(0xffc879,38,13);bulbLight.position.set(-1,4.2,.4);scene.add(bulbLight);const glow=new THREE.PointLight(0x75b96a,12,9);glow.position.set(1,2,-3);scene.add(glow);
 const mat=(c,m=0,r=.8,e=0)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e,emissiveIntensity:.7});
-// Процедурные текстуры старого дерева: волокна, годичные линии, сучки и потёртости.
-function makeWoodTexture(){
-  const c=document.createElement('canvas');c.width=512;c.height=512;
-  const ctx=c.getContext('2d');
-  ctx.fillStyle='#98704a';ctx.fillRect(0,0,512,512);
-  let seed=9137;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-  for(let i=0;i<1900;i++){
-    const y=rand()*512,x=rand()*512,len=18+rand()*260;
-    ctx.strokeStyle=rand()>.5?'rgba(48,27,13,.12)':'rgba(238,190,126,.13)';
-    ctx.lineWidth=.4+rand()*2;ctx.beginPath();ctx.moveTo(x,y);
-    ctx.bezierCurveTo(x+len*.25,y-3+rand()*6,x+len*.7,y-3+rand()*6,x+len,y+(rand()-.5)*5);ctx.stroke();
+// Детальные PBR-текстуры: отдельные карты цвета, рельефа и шероховатости.
+function seeded(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+function woodMaps(kind="wall",seed=1){
+  const size=1024,rand=seeded(seed),color=document.createElement("canvas"),height=document.createElement("canvas"),rough=document.createElement("canvas");
+  for(const c of [color,height,rough]){c.width=size;c.height=size}
+  const c=color.getContext("2d"),h=height.getContext("2d"),q=rough.getContext("2d");
+  const base=kind==="old"?[91,61,39]:kind==="floor"?[119,82,49]:[139,96,57];
+  c.fillStyle=`rgb(${base.join(",")})`;c.fillRect(0,0,size,size);
+  h.fillStyle="#888";h.fillRect(0,0,size,size);q.fillStyle="#c8c8c8";q.fillRect(0,0,size,size);
+  const plankCount=kind==="floor"?8:5, plankH=size/plankCount;
+  for(let p=0;p<plankCount;p++){
+    const y=p*plankH,variation=(rand()-.5)*24;
+    c.fillStyle=`rgba(${base[0]+variation|0},${base[1]+variation|0},${base[2]+variation|0},.8)`;c.fillRect(0,y,size,plankH-3);
+    c.fillStyle="rgba(24,15,9,.48)";c.fillRect(0,y+plankH-3,size,3);
+    h.fillStyle="rgba(30,30,30,.8)";h.fillRect(0,y+plankH-3,size,3);
+    for(let j=0;j<460;j++){
+      const x=rand()*size, yy=y+5+rand()*(plankH-12),len=12+rand()*360;
+      const shade=rand();
+      c.strokeStyle=shade>.58?"rgba(235,190,130,.16)":"rgba(35,20,11,.19)";
+      c.lineWidth=.5+rand()*2.2;c.beginPath();c.moveTo(x,yy);
+      c.bezierCurveTo(x+len*.22,yy+(rand()-.5)*5,x+len*.72,yy+(rand()-.5)*8,x+len,yy+(rand()-.5)*4);c.stroke();
+      h.strokeStyle=shade>.58?"rgba(210,210,210,.24)":"rgba(30,30,30,.28)";
+      h.lineWidth=c.lineWidth*.8;h.beginPath();h.moveTo(x,yy);h.bezierCurveTo(x+len*.22,yy,x+len*.72,yy+2,x+len,yy);h.stroke();
+    }
+    // Long split cracks and fine scratches.
+    for(let k=0;k<3;k++){
+      const x=rand()*size,yy=y+rand()*plankH,len=35+rand()*180;
+      c.strokeStyle="rgba(25,14,8,.42)";c.lineWidth=1+rand()*1.5;c.beginPath();c.moveTo(x,yy);c.lineTo(x+len,yy+(rand()-.5)*5);c.stroke();
+      h.strokeStyle="rgba(12,12,12,.65)";h.lineWidth=2;c.stroke();
+    }
+    // Knots with irregular concentric rings.
+    if(rand()>.18){
+      const x=40+rand()*(size-80),yy=y+plankH*(.2+rand()*.6),rx=7+rand()*17,ry=3+rand()*7;
+      for(let n=0;n<5;n++){
+        c.strokeStyle=n%2?"rgba(37,22,12,.38)":"rgba(215,166,108,.25)";
+        c.lineWidth=1.2;c.beginPath();c.ellipse(x,yy,rx+n*3,ry+n*1.5,rand()*.12,0,Math.PI*2);c.stroke();
+        h.strokeStyle="rgba(25,25,25,.35)";h.beginPath();h.ellipse(x,yy,rx+n*3,ry+n*1.5,0,0,Math.PI*2);h.stroke();
+      }
+      c.fillStyle="rgba(28,17,10,.5)";c.beginPath();c.ellipse(x,yy,3,1.8,0,0,Math.PI*2);c.fill();
+    }
+    // Edge wear and dusty patches.
+    for(let k=0;k<90;k++){
+      const x=rand()*size,yy=y+rand()*plankH;
+      c.fillStyle=rand()>.5?"rgba(224,190,145,.08)":"rgba(20,14,9,.08)";
+      c.beginPath();c.ellipse(x,yy,3+rand()*22,1+rand()*5,rand()*.2,0,Math.PI*2);c.fill();
+    }
   }
-  for(let i=0;i<13;i++){
-    const x=rand()*512,y=rand()*512;
-    ctx.strokeStyle='rgba(47,27,15,.28)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.ellipse(x,y,5+rand()*13,2+rand()*5,rand(),0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='rgba(43,26,15,.18)';ctx.beginPath();ctx.ellipse(x,y,2,1.3,0,0,Math.PI*2);ctx.fill();
+  // Subtle fine-grain noise, not the coarse speckling of the previous texture.
+  for(let i=0;i<24000;i++){
+    const x=rand()*size,y=rand()*size;
+    c.fillStyle=rand()>.5?"rgba(255,220,170,.035)":"rgba(12,8,5,.045)";c.fillRect(x,y,1+rand()*2,1);
+    const v=110+rand()*45;h.fillStyle=`rgba(${v},${v},${v},.08)`;h.fillRect(x,y,1,1);
+    q.fillStyle=rand()>.5?"rgba(255,255,255,.07)":"rgba(0,0,0,.06)";q.fillRect(x,y,1,1);
   }
-  for(let i=0;i<7500;i++){const v=rand()>.5?255:20;ctx.fillStyle=v===255?'rgba(255,220,170,.035)':'rgba(20,12,7,.035)';ctx.fillRect(rand()*512,rand()*512,1+rand()*2,1);}
-  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+  const make=(canvas,colorSpace=false)=>{const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=colorSpace?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t};
+  return {map:make(color,true),bump:make(height),rough:make(rough)};
 }
-const woodTexture=makeWoodTexture();
-function applyWood(m,repeatX=2,repeatY=1){
-  const t=woodTexture.clone();t.needsUpdate=true;t.repeat.set(repeatX,repeatY);
-  m.map=t;m.bumpMap=t;m.bumpScale=.045;m.needsUpdate=true;
+function applyWood(material,kind,seed,repeatX,repeatY){
+  const maps=woodMaps(kind,seed);maps.map.repeat.set(repeatX,repeatY);maps.bump.repeat.set(repeatX,repeatY);maps.rough.repeat.set(repeatX,repeatY);
+  material.map=maps.map;material.bumpMap=maps.bump;material.bumpScale=kind==="floor"?.075:.055;material.roughnessMap=maps.rough;material.needsUpdate=true;
 }
-
 const wood=mat(0x9a7048,0,.94),wood2=mat(0xb18457,0,.92),old=mat(0x755238,0,.98),floorMat=mat(0x8a6544,0,.96),metal=mat(0x55584f,.72,.48),rust=mat(0x70442c,.65,.7),dark=mat(0x202923,.3,.6),black=mat(0x080c0a,.2,.6),green=mat(0x83d56c,.25,.3,0x285c22);
-applyWood(wood,2.8,1);applyWood(wood2,2.4,1);applyWood(old,2,1);applyWood(floorMat,3,1);
+applyWood(wood,"wall",11,1.6,1);applyWood(wood2,"wall",29,1.4,1);applyWood(old,"old",47,1.2,1);applyWood(floorMat,"floor",73,1.15,1);
 function box(p,w,h,d,m,x,y,z,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function beam(p,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);return o}
 const room=new THREE.Group();scene.add(room);
