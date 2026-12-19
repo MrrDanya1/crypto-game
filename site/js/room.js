@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b18);scene.fog=new THREE.Fog(0x171b18,55,110);
+const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9f2);scene.fog=new THREE.Fog(0xa6d4f4,75,155);
+// Чистое голубое небо с мягкими облаками и светлым горизонтом.
+const skyCanvas=document.createElement("canvas");skyCanvas.width=2048;skyCanvas.height=1024;
+const skyCtx=skyCanvas.getContext("2d"),skyGrad=skyCtx.createLinearGradient(0,0,0,1024);
+skyGrad.addColorStop(0,"#287fca");skyGrad.addColorStop(.42,"#69b4eb");skyGrad.addColorStop(.78,"#b8def5");skyGrad.addColorStop(1,"#e1eff8");skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,2048,1024);
+for(let i=0;i<34;i++){const x=Math.random()*2048,y=180+Math.random()*490,rx=55+Math.random()*125,ry=12+Math.random()*28;const cloud=skyCtx.createRadialGradient(x,y,4,x,y,rx);cloud.addColorStop(0,"rgba(255,255,255,.36)");cloud.addColorStop(1,"rgba(255,255,255,0)");skyCtx.fillStyle=cloud;skyCtx.save();skyCtx.translate(x,y);skyCtx.scale(1,ry/rx);skyCtx.fillRect(-rx,-rx,rx*2,rx*2);skyCtx.restore()}
+const skyTex=new THREE.CanvasTexture(skyCanvas);skyTex.colorSpace=THREE.SRGBColorSpace;
+const sky=new THREE.Mesh(new THREE.SphereGeometry(95,48,32),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,depthWrite:false}));scene.add(sky);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(15,10,19);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc8d4c0,0x29251d,1.8));const sun=new THREE.DirectionalLight(0xffe6bd,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
@@ -96,18 +103,17 @@ const bushMat=[mat(0x345535),mat(0x496b3c),mat(0x66804a)];
 for(const [x,z] of [[-8,-5],[-10,2],[-8,10],[9,-8],[12,3],[10,12],[-13,-7],[3,15]]){const b=new THREE.Group();b.position.set(x,-.42,z);scene.add(b);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+natureRand()*.32,1),bushMat[i%3]);leaf.position.set((natureRand()-.5)*1.0,.3+natureRand()*.55,(natureRand()-.5)*.9);leaf.castShadow=true;b.add(leaf)}}
 const stoneMat=mat(0x77796d,0,.95);
 for(let i=0;i<30;i++){const x=(natureRand()-.5)*36,z=(natureRand()-.5)*32;if(Math.abs(x)<7&&Math.abs(z)<6)continue;const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+natureRand()*.3,1),stoneMat);stone.position.set(x,-.36,z);stone.scale.set(1,.55,.85);stone.rotation.set(natureRand(),natureRand(),natureRand());stone.castShadow=true;scene.add(stone)}
-// Медведь спокойно проходит вдали между деревьями.
-const bear=new THREE.Group();scene.add(bear);bear.position.set(-15,-.43,-13.8);
-const bearBrown=mat(0x49301f),bearLight=mat(0x68462c),bearDark=mat(0x211810);
-function bearBall(parent,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
-bearBall(bear,bearBrown,0,.95,0,1.05,.63,.48);bearBall(bear,bearLight,.78,1.2,.02,.48,.43,.4);bearBall(bear,bearDark,1.13,1.04,.27,.25,.18,.22);
-for(const z of [-.29,.29])bearBall(bear,bearDark,.93,1.48,z,.14,.16,.13);
-bearBall(bear,bearDark,1.04,1.28,.37,.045,.045,.035);
-const bearLegs=[];for(const x of [-.65,.65])for(const z of [-.3,.3]){const leg=new THREE.Group();leg.position.set(x,.67,z);bear.add(leg);bearBall(leg,bearBrown,0,-.3,0,.2,.43,.19);bearLegs.push(leg)}
-bear.scale.setScalar(.9);
-// Птицы пролетают над лесной опушкой и машут крыльями.
-const birds=[],birdMat=mat(0x242b2a,.05,.85);
-for(let i=0;i<5;i++){const bird=new THREE.Group(),wingL=new THREE.Mesh(new THREE.BoxGeometry(.48,.035,.13),birdMat),wingR=new THREE.Mesh(new THREE.BoxGeometry(.48,.035,.13),birdMat);wingL.position.x=-.25;wingR.position.x=.25;bird.add(wingL,wingR);scene.add(bird);birds.push({bird,wingL,wingR,offset:i*.85})}
+// Стая птиц: объёмное тело, хвост и широкие изогнутые крылья.
+const birds=[],birdMat=mat(0x263b4b,.02,.9),wingShape=new THREE.Shape();
+wingShape.moveTo(0,0);wingShape.quadraticCurveTo(.24,.18,.62,.12);wingShape.quadraticCurveTo(.43,-.02,.16,-.055);wingShape.quadraticCurveTo(.06,-.04,0,0);
+const wingGeo=new THREE.ShapeGeometry(wingShape);
+for(let i=0;i<6;i++){
+ const bird=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),birdMat);body.scale.set(1.65,.55,.65);bird.add(body);
+ const left=new THREE.Group(),right=new THREE.Group(),wl=new THREE.Mesh(wingGeo,birdMat),wr=new THREE.Mesh(wingGeo,birdMat);
+ wl.rotation.y=Math.PI/2;wr.rotation.y=-Math.PI/2;wl.scale.set(1.2,1.1,1);wr.scale.set(1.2,1.1,1);left.add(wl);right.add(wr);left.position.set(-.06,.025,0);right.position.set(.06,.025,0);bird.add(left,right);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(.075,.24,5),birdMat);tail.rotation.z=-Math.PI/2;tail.position.x=-.22;bird.add(tail);
+ scene.add(bird);birds.push({bird,left,right,offset:i*.78});
+}
 // Открытая планировка: пол, задняя и левая стены из настоящих брёвен.
 const bark=mat(0x795536,0,.96);
 function makeBark(){
@@ -189,9 +195,7 @@ document.querySelector('#inside').onclick=()=>{camera.position.set(10,6,17);cont
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);const t=clock.getElapsedTime();
- bear.position.x=-15+(t*1.15%30);bear.position.y=-.43+Math.abs(Math.sin(t*5))*.025;bear.rotation.y=Math.PI/2;
- bearLegs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*7+(i%2)*Math.PI+(i>1?Math.PI:0))*.38});
- birds.forEach(({bird,wingL,wingR,offset})=>{bird.position.set(-13+((t*1.25+offset*2)%27),7.2+Math.sin(t*1.8+offset)*.45,-10-offset*.8);wingL.rotation.z=Math.sin(t*9+offset)*.65;wingR.rotation.z=-Math.sin(t*9+offset)*.65});
+ birds.forEach(({bird,left,right,offset})=>{bird.position.set(-15+((t*1.35+offset*2.4)%30),7.8+Math.sin(t*1.7+offset)*.55,-10-offset*.75);bird.rotation.y=.08;left.rotation.z=Math.sin(t*7.5+offset)*.72;right.rotation.z=-Math.sin(t*7.5+offset)*.72});
  controls.update();renderer.render(scene,camera);
 }animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
