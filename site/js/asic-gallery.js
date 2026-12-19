@@ -14,7 +14,7 @@ const catalog=[
 {name:'CC-ASIC Phantom',type:'Open Frame',cool:'Открытая вентиляция',desc:'Открытая рама с видимыми платами, стойками, радиаторами и защищёнными вентиляторами.',shape:9,color:0x253344,accent:0x8feaff},
 {name:'CC-ASIC Glacier',type:'Cold Plate',cool:'Жидкостное',desc:'Светлый холодный корпус с массивной верхней охлаждающей плитой и синими магистралями.',shape:10,color:0x9baebc,accent:0x3fbcff},
 {name:'CC-ASIC Inferno',type:'Thermal Duct',cool:'Турбинный канал',desc:'Угловатый корпус с крупным турбинным воздуховодом, жаростойкими панелями и янтарными сигналами.',shape:11,color:0x49332d,accent:0xff713b},
-{name:'CC-ASIC Matrix',type:'Dual Large Fans',cool:'Два крупных вентилятора',desc:'Два крупных отдельных круглых вентилятора с широкими вращающимися лопастями и яркими центральными узлами.'},shape:12,color:0x293d35,accent:0x8ee65c},
+{name:'CC-ASIC Matrix',type:'Dual Large Fans',cool:'Два крупных вентилятора',desc:'Два крупных отдельных круглых вентилятора с широкими вращающимися лопастями и яркими центральными узлами.',shape:12,color:0x293d35,accent:0x8ee65c},
 {name:'CC-ASIC Stealth',type:'Silent Enclosure',cool:'Закрытый канал',desc:'Гладкий бесшумный кожух с узкими воздухозаборниками, скрытыми креплениями и минимальной индикацией.',shape:13,color:0x171f2b,accent:0x9bafff},
 {name:'CC-ASIC Quantum',type:'Dual Stack',cool:'Два уровня охлаждения',desc:'Флагманская двухъярусная конструкция с верхним и нижним вентиляционными блоками и центральной панелью.',shape:14,color:0x293647,accent:0x21efbd}
 ];
