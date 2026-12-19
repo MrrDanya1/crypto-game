@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b18);scene.fog=new THREE.Fog(0x171b18,14,32);
+const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x171b18);scene.fog=new THREE.Fog(0x171b18,55,110);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(15,10,19);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc8d4c0,0x29251d,1.8));const sun=new THREE.DirectionalLight(0xffe6bd,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
@@ -111,6 +111,14 @@ for(let y=.2;y<=3.25;y+=.43){
 box(room,.38,3.55,.38,old,-5.0,1.55,-3.85);
 logAlongX(0,3.42,-3.85,10.2,.25,old);
 logAlongZ(-5.0,3.42,0,7.7,.25,old);
+
+// Простая открытая обрешётка вместо сплошной крыши:
+// две продольные балки и три поперечные.
+const roofWood=mat(0x68472d,0,.96);
+logAlongX(0,3.72,-3.85,10.25,.13,roofWood);
+logAlongX(0,3.72,3.85,10.25,.13,roofWood);
+for(const x of [-4.75,0,4.75])logAlongZ(x,3.72,0,7.85,.13,roofWood);
+
 
 // Три отдельных шкафа, в каждом по два ASIC.
 function miner(parent,x,y,z){
