@@ -122,7 +122,7 @@ function build(i){
     customPropeller(g,-1.05,0,faceZ,.42,d.accent,1);
     customPropeller(g,1.05,0,faceZ,.42,d.accent,1);
   }else if(shape===14){
-    for(const y of [-.38,.38])for(const x of [-1.05,1.05])fan(g,x,y,faceZ,.31,d.accent,7);
+    for(const y of [-.32,.32])for(const x of [-1.05,1.05])fan(g,x,y,faceZ,.26,d.accent,7);
     addBox(g,.42,.13,.04,accent,0,0,faceZ+.02);
   }else if(shape===4||shape===10){
     fan(g,-1.15,0,faceZ,.34,d.accent,8);
@@ -139,7 +139,8 @@ function build(i){
     fan(g,1.05,0,faceZ,.43,d.accent,8);
   }
   // Общие элементы передней панели и боковых стенок.
-  addBox(g,W-.55,.035,.035,accent,0,-(H/2-.16),faceZ+.045);
+  // Нижняя подсветка опущена к краю корпуса, чтобы не пересекаться с вентиляторами.
+  addBox(g,W-.55,.025,.035,accent,0,-.685,faceZ+.045);
   addBox(g,.34,.13,.045,dark,0,.59,faceZ+.025);
   addBox(g,.22,.025,.02,accent,0,.59,faceZ+.055);
   for(const x of [-W/2+.2,W/2-.2])for(const y of [-H/2+.18,H/2-.18])
