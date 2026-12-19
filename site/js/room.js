@@ -6,7 +6,35 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 scene.add(new THREE.HemisphereLight(0xc8d4c0,0x29251d,1.8));const sun=new THREE.DirectionalLight(0xffe6bd,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const bulbLight=new THREE.PointLight(0xffc879,38,13);bulbLight.position.set(-1,4.2,.4);scene.add(bulbLight);const glow=new THREE.PointLight(0x75b96a,12,9);glow.position.set(1,2,-3);scene.add(glow);
 const mat=(c,m=0,r=.8,e=0)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e,emissiveIntensity:.7});
-const wood=mat(0x65462e,0,.92),wood2=mat(0x795638,0,.9),old=mat(0x493728,0,.95),floorMat=mat(0x59432f,0,.95),metal=mat(0x55584f,.72,.48),rust=mat(0x70442c,.65,.7),dark=mat(0x202923,.3,.6),black=mat(0x080c0a,.2,.6),green=mat(0x83d56c,.25,.3,0x285c22);
+// Процедурные текстуры старого дерева: волокна, годичные линии, сучки и потёртости.
+function makeWoodTexture(){
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#98704a';ctx.fillRect(0,0,512,512);
+  let seed=9137;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let i=0;i<1900;i++){
+    const y=rand()*512,x=rand()*512,len=18+rand()*260;
+    ctx.strokeStyle=rand()>.5?'rgba(48,27,13,.12)':'rgba(238,190,126,.13)';
+    ctx.lineWidth=.4+rand()*2;ctx.beginPath();ctx.moveTo(x,y);
+    ctx.bezierCurveTo(x+len*.25,y-3+rand()*6,x+len*.7,y-3+rand()*6,x+len,y+(rand()-.5)*5);ctx.stroke();
+  }
+  for(let i=0;i<13;i++){
+    const x=rand()*512,y=rand()*512;
+    ctx.strokeStyle='rgba(47,27,15,.28)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(x,y,5+rand()*13,2+rand()*5,rand(),0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='rgba(43,26,15,.18)';ctx.beginPath();ctx.ellipse(x,y,2,1.3,0,0,Math.PI*2);ctx.fill();
+  }
+  for(let i=0;i<7500;i++){const v=rand()>.5?255:20;ctx.fillStyle=v===255?'rgba(255,220,170,.035)':'rgba(20,12,7,.035)';ctx.fillRect(rand()*512,rand()*512,1+rand()*2,1);}
+  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return tex;
+}
+const woodTexture=makeWoodTexture();
+function applyWood(m,repeatX=2,repeatY=1){
+  const t=woodTexture.clone();t.needsUpdate=true;t.repeat.set(repeatX,repeatY);
+  m.map=t;m.bumpMap=t;m.bumpScale=.045;m.needsUpdate=true;
+}
+
+const wood=mat(0x9a7048,0,.94),wood2=mat(0xb18457,0,.92),old=mat(0x755238,0,.98),floorMat=mat(0x8a6544,0,.96),metal=mat(0x55584f,.72,.48),rust=mat(0x70442c,.65,.7),dark=mat(0x202923,.3,.6),black=mat(0x080c0a,.2,.6),green=mat(0x83d56c,.25,.3,0x285c22);
+applyWood(wood,2.8,1);applyWood(wood2,2.4,1);applyWood(old,2,1);applyWood(floorMat,3,1);
 function box(p,w,h,d,m,x,y,z,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function beam(p,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);return o}
 const room=new THREE.Group();scene.add(room);
