@@ -14,22 +14,20 @@ box(room,22,.3,19,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-5.2;z<=5.2;z+=.52)box(room,14,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
 // Rough timber walls
-for(let y=.35;y<3.35;y+=.38){box(room,14,.34,.18,Math.round(y*10)%2?wood:wood2,0,y,-5.45);box(room,.18,.34,10.8,wood,-7,y,0);box(room,.18,.34,10.8,wood2,7,y,0)}
-for(const x of [-6.85,6.85])for(const z of [-5.35,5.25])box(room,.32,3.8,.32,old,x,1.65,z);
-for(const z of [-5.35,5.25])box(room,14,.28,.3,old,0,3.25,z);
-for(const x of [-6.85,6.85])box(room,.3,3.5,.3,old,x,1.7,0);
-// Sloped roof and visible rafters
-box(room,8.2,.22,12,old,-2.05,4.35,0,Math.atan2(1.7,4.1));box(room,8.2,.22,12,wood2,2.05,4.35,0,-Math.atan2(1.7,4.1));
-for(const z of [-5,0,5]){beam(room,[-6.2,3.55,z],[0,5.15,z],.11,old);beam(room,[0,5.15,z],[6.2,3.55,z],.11,old)}
-// Front wall and old plank door
-for(let y=.35;y<3.35;y+=.38){box(room,8,.34,.18,wood,3,y,5.45);box(room,2.3,.34,.18,wood2,-5.85,y,5.45)}
-for(let i=0;i<9;i++){box(room,.27,2.7,.13,i%2?wood:wood2,-4.9+i*.27,1.35,5.22);box(room,.27,2.7,.13,i%2?wood2:wood,-4.62+i*.27,1.35,5.22)}
-box(room,2.8,.16,.18,old,-4.75,.65,5.05,.08);box(room,2.8,.16,.18,old,-4.75,2.15,5.05,-.08);
-for(const x of [-6.3,-3.2])box(room,.14,3.2,.2,old,x,1.6,5.15);
+// Открытая планировка: оставлены пол, задняя и левая стены.
+for(let y=.35;y<3.35;y+=.38){
+  box(room,14,.34,.18,Math.round(y*10)%2?wood:wood2,0,y,-5.45);
+  box(room,.18,.34,10.8,wood,-7,y,0);
+}
+for(const z of [-5.35])box(room,.32,3.8,.32,old,-6.85,1.65,z);
+box(room,14,.28,.3,old,0,3.25,-5.35);
+box(room,.3,3.5,.3,old,-6.85,1.7,0);
+// Оставлена только часть скатной крыши со стороны левой стены.
+box(room,8.2,.22,12,old,-2.05,4.35,0,Math.atan2(1.7,4.1));
+for(const z of [-5,0,5])beam(room,[-6.2,3.55,z],[0,5.15,z],.11,old);
 for(let i=0;i<9;i++){const z=-5.1+i*1.25;box(room,2.6,.035,.9,i%3===0?rust:wood,-3.1,4.95,z,.39);box(room,2.6,.035,.9,wood2,3.1,4.95,z,-.39)}
 // Small dusty side window
-box(room,.08,1.35,1.8,old,6.88,2.15,-2.4);box(room,.1,1.12,1.55,mat(0x6e806d,.1,.3),6.82,2.15,-2.4);
-for(const z of [-3.1,-2.4,-1.7])box(room,.1,1.2,.07,wood2,6.72,2.15,z);box(room,.12,.12,1.7,old,6.7,2.15,-2.4);
+
 // Workbench, crates and tools
 box(room,3.2,.16,1.25,wood2,-4.7,1.35,-1.8);for(const x of [-6,-3.4])box(room,.16,1.3,.16,old,x,.68,-1.8);
 box(room,1.1,.9,.75,old,-5.7,.55,-3.25);box(room,.9,.65,.7,wood2,-4.55,.42,-3.35);
@@ -53,6 +51,6 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamp
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
 document.querySelector('#overview').onclick=()=>{camera.position.set(13,9,16);controls.target.set(0,2,0);active('overview')};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,4,19);controls.target.set(0,2,0);active('front')};
-document.querySelector('#inside').onclick=()=>{camera.position.set(0,7,-12);controls.target.set(0,1.8,-2.5);active('inside')};
+document.querySelector('#inside').onclick=()=>{camera.position.set(10,6,-11);controls.target.set(0,1.8,-2.5);active('inside')};
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
