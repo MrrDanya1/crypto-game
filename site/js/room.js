@@ -75,6 +75,55 @@ const room=new THREE.Group();scene.add(room);
 box(room,10.8,.3,8.6,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-4;z<=4;z+=.52)box(room,10.4,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
+
+// Природное окружение вокруг сарая: трава, деревья, кусты и камни.
+const meadowMat=mat(0x405238,0,.99);
+ground.material=meadowMat;
+const pathMat=mat(0x77664a,0,.98);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(4.2,15),pathMat);
+path.rotation.x=-Math.PI/2;path.position.set(6.7,-.465,5.2);path.rotation.z=-.12;path.receiveShadow=true;scene.add(path);
+const natureRand=seeded(9017);
+const grassMats=[mat(0x536d3d),mat(0x607a43),mat(0x71834b),mat(0x3e5b35)];
+for(let i=0;i<190;i++){
+ const x=(natureRand()-.5)*46,z=(natureRand()-.5)*42;
+ if(Math.abs(x)<7&&Math.abs(z)<6)continue;
+ const h=.16+natureRand()*.32;
+ const tuft=new THREE.Group();tuft.position.set(x,-.45,z);
+ for(let j=0;j<3;j++){
+  const blade=new THREE.Mesh(new THREE.ConeGeometry(.045,h,4),grassMats[Math.floor(natureRand()*grassMats.length)]);
+  blade.position.set((natureRand()-.5)*.16,h*.45,(natureRand()-.5)*.16);
+  blade.rotation.z=(natureRand()-.5)*.5;tuft.add(blade);
+ }
+ scene.add(tuft);
+}
+function tree(x,z,scale=1){
+ const g=new THREE.Group();g.position.set(x,-.45,z);g.scale.setScalar(scale);scene.add(g);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.34,3.2,8),mat(0x60432d));
+ trunk.position.y=1.6;trunk.castShadow=true;g.add(trunk);
+ const leaves=[mat(0x355438),mat(0x466642),mat(0x526f45)];
+ for(const [yy,rr] of [[2.7,1.35],[3.65,1.05],[4.4,.72]]){
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,1),leaves[Math.floor(natureRand()*leaves.length)]);
+  crown.position.set((natureRand()-.5)*.3,yy,0);crown.castShadow=true;g.add(crown);
+ }
+ return g;
+}
+for(const p of [[-13,-11,1.15],[-9,-17,.9],[0,-17,1.1],[12,-13,1.2],[16,-4,1.05],[15,9,1.15],[10,17,.95],[-10,12,1.1],[-17,3,.9]])tree(...p);
+const bushMat=[mat(0x3b5937),mat(0x4e6a3d),mat(0x607744)];
+for(const [x,z] of [[-8,-5],[-10,2],[-8,10],[9,-8],[12,3],[10,12],[-13,-7],[3,15]]){
+ const b=new THREE.Group();b.position.set(x,-.42,z);scene.add(b);
+ for(let i=0;i<5;i++){
+  const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.48+natureRand()*.24,1),bushMat[i%3]);
+  leaf.position.set((natureRand()-.5)*.8,.35+natureRand()*.45,(natureRand()-.5)*.8);leaf.castShadow=true;b.add(leaf);
+ }
+}
+const stoneMat=mat(0x77796d,0,.95);
+for(let i=0;i<24;i++){
+ const x=(natureRand()-.5)*34,z=(natureRand()-.5)*30;
+ if(Math.abs(x)<7&&Math.abs(z)<6)continue;
+ const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+natureRand()*.3,0),stoneMat);
+ stone.position.set(x,-.36,z);stone.scale.y=.55;stone.rotation.set(natureRand(),natureRand(),natureRand());stone.castShadow=true;scene.add(stone);
+}
+
 // Открытая планировка: пол, задняя и левая стены из настоящих брёвен.
 const bark=mat(0x795536,0,.96);
 function makeBark(){
@@ -148,10 +197,10 @@ function cabinet(cx){
  for(const x of [-w/2,w/2])for(const y of [.8,2.02])box(g,.07,.07,d-.12,rust,x,y,0);
 }
 for(const x of [-3.3,0,3.3])cabinet(x);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*.49;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.minPolarAngle=.7;controls.maxPolarAngle=1.35;controls.minAzimuthAngle=-.12;controls.maxAzimuthAngle=1.35;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
 document.querySelector('#overview').onclick=()=>{camera.position.set(15,10,19);controls.target.set(0,1.7,0);active('overview')};
 document.querySelector('#front').onclick=()=>{camera.position.set(0,6.5,20);controls.target.set(0,1.7,0);active('front')};
-document.querySelector('#inside').onclick=()=>{camera.position.set(10,7,-14);controls.target.set(0,1.6,-2.3);active('inside')};
+document.querySelector('#inside').onclick=()=>{camera.position.set(10,6,17);controls.target.set(0,1.6,-1.8);active('inside')};
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
