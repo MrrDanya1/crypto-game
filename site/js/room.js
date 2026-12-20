@@ -276,6 +276,8 @@ function installSavedSlots(){
 }
 function openShop(slotIndex){
  closeAsicCard();
+ closeExchange();
+ document.querySelector("#shopOverlay").classList.remove("open");
  activeSlot=slotIndex;
  const overlay=document.querySelector("#shopOverlay");overlay.classList.add("open");
  document.querySelector("#shopSlotLabel").textContent="МЕСТО "+(slotIndex+1)+" / 6";
@@ -354,7 +356,7 @@ function requestSellAsic(){
   button.textContent="ВЫ УВЕРЕНЫ? "+remaining;
  },1000);
 }
-function openExchange(){collectMiningIncome();updateWallet();document.querySelector("#exchangeOverlay").classList.add("open");}
+function openExchange(){closeShop();closeAsicCard();collectMiningIncome();updateWallet();document.querySelector("#exchangeOverlay").classList.add("open");}
 function closeExchange(){document.querySelector("#exchangeOverlay").classList.remove("open");}
 function sellCrypto(amount){collectMiningIncome();const qty=amount==="all"?cryptoBalance:Math.min(cryptoBalance,Math.max(0,Number(amount)||0));if(qty<=0)return;const earned=Math.floor(qty*CRYPTO_RATE*100)/100;cryptoBalance-=qty;gameSave.balance+=earned;saveGame();updateWallet();const msg=document.querySelector("#exchangeMessage");if(msg)msg.textContent="Продано "+qty.toFixed(6)+" "+CRYPTO_TICKER+" · получено "+earned.toLocaleString("ru-RU")+" CR";}
 function renderShop(){
