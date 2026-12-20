@@ -20,6 +20,18 @@ button.active,button:hover{border-color:#c8f2ff;color:#fff;box-shadow:inset 0 1p
 .shopWindow,.asicCard{border-color:#bcecff55;background:linear-gradient(145deg,rgba(190,230,255,.15),rgba(33,67,95,.24) 35%,rgba(5,15,27,.94));backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 1px #ffffff40,0 22px 75px #000c}
 .shopCard{border-color:#bcecff35;background:linear-gradient(145deg,#d9f5ff16,#477da322 45%,#091827dd);box-shadow:inset 0 1px 1px #fff3,0 5px 18px #0005}
 .shopIcon,.asicPreview{border-color:#a9e3ff55;background:linear-gradient(145deg,#d8f4ff20,#3d759b24 48%,#071523dd);box-shadow:inset 0 1px 1px #fff5,0 5px 16px #0005}
+
+/* iOS Telegram-style liquid glass controls */
+button{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.28);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(220,235,250,.075) 42%,rgba(12,22,34,.5));color:rgba(246,250,255,.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(255,255,255,.08),0 5px 16px rgba(0,0,0,.2);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);text-shadow:0 1px 5px #0008;transition:background .18s,border-color .18s,transform .16s,box-shadow .18s}
+button:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.28),transparent 34%,transparent 68%,rgba(255,255,255,.06));pointer-events:none}
+button:active{transform:scale(.97)}
+button.active,button:hover{border-color:rgba(255,255,255,.48);color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(220,238,255,.14) 48%,rgba(25,49,68,.48));box-shadow:inset 0 1px 1px rgba(255,255,255,.62),0 0 18px rgba(180,220,255,.16),0 5px 16px rgba(0,0,0,.22)}
+.shopWindow,.asicCard{border:1px solid rgba(255,255,255,.26);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(125,165,200,.08) 42%,rgba(5,14,25,.86));backdrop-filter:blur(30px) saturate(185%);-webkit-backdrop-filter:blur(30px) saturate(185%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 22px 75px #000b}
+.shopCard{border:1px solid rgba(255,255,255,.18);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(130,170,205,.055) 50%,rgba(8,19,32,.72));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 20px #0005}
+.buyButton,.shopClose,.sellButton{border:1px solid rgba(255,255,255,.3);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(190,220,245,.09) 48%,rgba(10,27,43,.62));color:#f3f8ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 5px 14px #0004;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+.sellButton{border-color:rgba(255,190,200,.32);background:linear-gradient(145deg,rgba(255,220,225,.2),rgba(125,43,58,.28),rgba(25,10,18,.7));color:#ffeef1}
+.shopIcon,.asicPreview{border:1px solid rgba(255,255,255,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(95,140,175,.06),rgba(5,15,26,.75))}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <div id="scene"></div><div class="version">BUILD 0.4.0 · 20.12.2026</div><div class="wallet">БАЛАНС: <span id="walletBalance">100 000 CR</span></div><div class="cryptoWallet">BTCX: <span id="cryptoBalance">0.000000 BTCX</span></div><header><div class="brand">CRYPTOCHAIN / LOCATION 02</div><h1>ГАРАЖ ДЕДА</h1><div class="sub">Гаражная майнинг-мастерская · 4 полки × 3 ASIC</div></header>
