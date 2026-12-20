@@ -83,14 +83,24 @@ box(room,10.8,.3,8.6,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-4;z<=4;z+=.52)box(room,10.4,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
 
-// Природное окружение: детализированный луг, лесная опушка и камни.
+// Пиксельная травяная текстура, подготовленная из изображения пользователя.
+const meadowImage=new Image();
+meadowImage.onload=()=>{
+ const meadowTex=new THREE.Texture(meadowImage);
+ meadowTex.colorSpace=THREE.SRGBColorSpace;
+ meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;
+ meadowTex.repeat.set(8,8);
+ meadowTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ meadowTex.magFilter=THREE.NearestFilter;
+ meadowTex.minFilter=THREE.NearestMipmapLinearFilter;
+ meadowTex.generateMipmaps=true;
+ meadowTex.needsUpdate=true;
+ ground.material.map=meadowTex;
+ ground.material.color.setHex(0xffffff);
+ ground.material.needsUpdate=true;
+};
+meadowImage.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwQ/...";
 const natureRand=seeded(9017);
-const meadowCanvas=document.createElement("canvas");meadowCanvas.width=meadowCanvas.height=1024;
-const meadowCtx=meadowCanvas.getContext("2d");meadowCtx.fillStyle="#405b36";meadowCtx.fillRect(0,0,1024,1024);
-for(let i=0;i<14500;i++){const x=natureRand()*1024,y=natureRand()*1024,r=2+natureRand()*22;meadowCtx.fillStyle=natureRand()>.48?"rgba(135,153,83,.12)":"rgba(20,42,23,.16)";meadowCtx.beginPath();meadowCtx.ellipse(x,y,r,r*(.25+natureRand()*.5),natureRand(),0,Math.PI*2);meadowCtx.fill()}
-for(let i=0;i<18000;i++){const x=natureRand()*1024,y=natureRand()*1024;meadowCtx.strokeStyle=natureRand()>.5?"rgba(174,184,105,.24)":"rgba(18,43,22,.24)";meadowCtx.lineWidth=.6+natureRand()*1.1;meadowCtx.beginPath();meadowCtx.moveTo(x,y);meadowCtx.lineTo(x+(natureRand()-.5)*5,y-2-natureRand()*9);meadowCtx.stroke()}
-const meadowTex=new THREE.CanvasTexture(meadowCanvas);meadowTex.colorSpace=THREE.SRGBColorSpace;meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;meadowTex.repeat.set(8,8);meadowTex.anisotropy=8;
-ground.material=mat(0xffffff,0,.98);ground.material.map=meadowTex;ground.material.needsUpdate=true;
 const natureBark=mat(0x65452d),barkCanvas=document.createElement("canvas");barkCanvas.width=256;barkCanvas.height=512;
 const barkCtx=barkCanvas.getContext("2d");barkCtx.fillStyle="#65452d";barkCtx.fillRect(0,0,256,512);
 for(let i=0;i<950;i++){const x=natureRand()*256,y=natureRand()*512;barkCtx.strokeStyle=natureRand()>.5?"rgba(24,14,8,.35)":"rgba(190,139,82,.22)";barkCtx.lineWidth=.5+natureRand()*2;barkCtx.beginPath();barkCtx.moveTo(x,y);barkCtx.lineTo(x+(natureRand()-.5)*7,y+8+natureRand()*48);barkCtx.stroke()}
