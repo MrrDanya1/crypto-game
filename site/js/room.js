@@ -83,10 +83,15 @@ box(room,10.8,.3,8.6,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-4;z<=4;z+=.52)box(room,10.4,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
 
-// Пиксельная травяная текстура из изображения пользователя.
-const meadowImage=new Image();
-meadowImage.onload=()=>{const meadowTex=new THREE.Texture(meadowImage);meadowTex.colorSpace=THREE.SRGBColorSpace;meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;meadowTex.repeat.set(8,8);meadowTex.anisotropy=renderer.capabilities.getMaxAnisotropy();meadowTex.magFilter=THREE.NearestFilter;meadowTex.minFilter=THREE.NearestMipmapLinearFilter;meadowTex.generateMipmaps=true;meadowTex.needsUpdate=true;ground.material.map=meadowTex;ground.material.color.setHex(0xffffff);ground.material.needsUpdate=true;};
-meadowImage.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwQ/...";
+// Пиксельная травяная текстура из изображения пользователя (32×32).
+const grassPalette=[[71,122,44],[87,152,56],[80,134,50],[63,111,39],[100,176,66],[61,112,40],[78,135,50],[103,175,66]];
+const grassPixels="1141203202200201002210012412031220142200010302310210210410403120221014202030100310210220732100031204413012042200022241221232012021102311001200112104223200021001103413021104122042122141021303400202002002033122100211224101213430402120242103121010021422101131132100141210002140011001110000232101010241120402243131122131042202112311422012402023040140102122012202210420102100210200301240101340210242020106021010213121122200010312002000211020421223122412321320302402140321120403311102222230110310202212412121021202102120111412322010211241031032310141111341022102401124120112102021201201104100102420012112042014210220104432012413020032102102321401101122210141222214232120200310110110124120421214423143020210220210110210102120022322023010210110002131020420322312512023040210011411002021121032034201001010321211201301114033133012304203020320201202422331022440320302140214120241142231110011032002100212001111214234104122004132202410301101212220110412020230213200030130302100401034222310102413310202220312140303112210131041311210120101";
+const grassCanvas=document.createElement("canvas");grassCanvas.width=grassCanvas.height=32;
+const grassCtx=grassCanvas.getContext("2d"),grassImage=grassCtx.createImageData(32,32);
+for(let i=0;i<grassPixels.length;i++){const c=grassPalette[parseInt(grassPixels[i],16)],p=i*4;grassImage.data[p]=c[0];grassImage.data[p+1]=c[1];grassImage.data[p+2]=c[2];grassImage.data[p+3]=255;}
+grassCtx.putImageData(grassImage,0,0);
+const meadowTex=new THREE.CanvasTexture(grassCanvas);meadowTex.colorSpace=THREE.SRGBColorSpace;meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;meadowTex.repeat.set(8,8);meadowTex.magFilter=THREE.NearestFilter;meadowTex.minFilter=THREE.NearestMipmapNearestFilter;meadowTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ground.material=mat(0xffffff,0,.98);ground.material.map=meadowTex;ground.material.needsUpdate=true;
 const natureRand=seeded(9017);
 const natureBark=mat(0x65452d),barkCanvas=document.createElement("canvas");barkCanvas.width=256;barkCanvas.height=512;
 const barkCtx=barkCanvas.getContext("2d");barkCtx.fillStyle="#65452d";barkCtx.fillRect(0,0,256,512);
