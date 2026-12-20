@@ -98,13 +98,13 @@ const barkCtx=barkCanvas.getContext("2d");barkCtx.fillStyle="#65452d";barkCtx.fi
 for(let i=0;i<950;i++){const x=natureRand()*256,y=natureRand()*512;barkCtx.strokeStyle=natureRand()>.5?"rgba(24,14,8,.35)":"rgba(190,139,82,.22)";barkCtx.lineWidth=.5+natureRand()*2;barkCtx.beginPath();barkCtx.moveTo(x,y);barkCtx.lineTo(x+(natureRand()-.5)*7,y+8+natureRand()*48);barkCtx.stroke()}
 const barkTex=new THREE.CanvasTexture(barkCanvas);barkTex.colorSpace=THREE.SRGBColorSpace;natureBark.map=barkTex;
 const grassMats=[mat(0x536d3d),mat(0x607a43),mat(0x71834b),mat(0x3e5b35)];
-for(let i=0;i<440;i++){const x=(natureRand()-.5)*48,z=(natureRand()-.5)*44;if(Math.abs(x)<7&&Math.abs(z)<6)continue;const h=.14+natureRand()*.36,tuft=new THREE.Group();tuft.position.set(x,-.45,z);for(let j=0;j<4;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.035+natureRand()*.025,h*(.65+natureRand()*.5),4),grassMats[Math.floor(natureRand()*grassMats.length)]);blade.position.set((natureRand()-.5)*.2,h*.35,(natureRand()-.5)*.2);blade.rotation.z=(natureRand()-.5)*.65;tuft.add(blade)}scene.add(tuft)}
+for(let i=0;i<900;i++){const x=(natureRand()-.5)*54,z=-7-natureRand()*27;if(Math.abs(x)<7&&z>-12)continue;const h=.14+natureRand()*.36,tuft=new THREE.Group();tuft.position.set(x,-.45,z);for(let j=0;j<4;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.035+natureRand()*.025,h*(.65+natureRand()*.5),4),grassMats[Math.floor(natureRand()*grassMats.length)]);blade.position.set((natureRand()-.5)*.2,h*.35,(natureRand()-.5)*.2);blade.rotation.z=(natureRand()-.5)*.65;tuft.add(blade)}scene.add(tuft)}
 function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,-.45,z);g.scale.setScalar(scale);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.34,3.5,10),natureBark);trunk.position.y=1.75;trunk.castShadow=true;g.add(trunk);const leaves=[mat(0x294a30),mat(0x3d6038),mat(0x527443),mat(0x617c49)];for(const [yy,rr,dx,dz] of [[2.65,1.35,0,0],[3.55,1.08,.45,.12],[3.7,1.12,-.55,-.12],[4.45,.78,.05,0]]){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,2),leaves[Math.floor(natureRand()*leaves.length)]);crown.position.set(dx,yy,dz);crown.scale.set(1,.9,1);crown.castShadow=true;g.add(crown)}return g}
-for(const p of [[-15,-11,1.15],[-10,-18,.9],[0,-19,1.1],[13,-15,1.2],[18,-5,1.05],[16,10,1.15],[9,19,.95],[-11,14,1.1],[-19,3,.9]])tree(...p);
+for(const p of [[-24,-13,1.25],[-17,-19,1.05],[-9,-24,1.2],[0,-20,1.25],[9,-25,1.15],[18,-19,1.25],[25,-13,1.15],[-30,-25,1.05],[30,-26,1.1],[-35,-16,.95],[35,-17,1.0],[-13,-31,1.15],[13,-33,1.2]])tree(...p);
 const bushMat=[mat(0x345535),mat(0x496b3c),mat(0x66804a)];
-for(const [x,z] of [[-8,-5],[-10,2],[-8,10],[9,-8],[12,3],[10,12],[-13,-7],[3,15]]){const b=new THREE.Group();b.position.set(x,-.42,z);scene.add(b);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+natureRand()*.32,1),bushMat[i%3]);leaf.position.set((natureRand()-.5)*1.0,.3+natureRand()*.55,(natureRand()-.5)*.9);leaf.castShadow=true;b.add(leaf)}}
+for(const [x,z] of [[-23,-9],[-18,-14],[-11,-17],[-6,-11],[7,-13],[13,-18],[21,-12],[27,-19],[-29,-22],[2,-27],[18,-29],[-16,-30]]){const b=new THREE.Group();b.position.set(x,-.42,z);scene.add(b);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+natureRand()*.32,1),bushMat[i%3]);leaf.position.set((natureRand()-.5)*1.0,.3+natureRand()*.55,(natureRand()-.5)*.9);leaf.castShadow=true;b.add(leaf)}}
 const stoneMat=mat(0x77796d,0,.95);
-for(let i=0;i<30;i++){const x=(natureRand()-.5)*36,z=(natureRand()-.5)*32;if(Math.abs(x)<7&&Math.abs(z)<6)continue;const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+natureRand()*.3,1),stoneMat);stone.position.set(x,-.36,z);stone.scale.set(1,.55,.85);stone.rotation.set(natureRand(),natureRand(),natureRand());stone.castShadow=true;scene.add(stone)}
+for(let i=0;i<42;i++){const x=(natureRand()-.5)*48,z=-8-natureRand()*25;if(Math.abs(x)<7&&z>-12)continue;const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+natureRand()*.3,1),stoneMat);stone.position.set(x,-.36,z);stone.scale.set(1,.55,.85);stone.rotation.set(natureRand(),natureRand(),natureRand());stone.castShadow=true;scene.add(stone)}
 // Стая птиц: объёмное тело, хвост и широкие изогнутые крылья.
 const birds=[],birdMat=mat(0x263b4b,.02,.9),wingShape=new THREE.Shape();
 wingShape.moveTo(0,0);wingShape.quadraticCurveTo(.24,.18,.62,.12);wingShape.quadraticCurveTo(.43,-.02,.16,-.055);wingShape.quadraticCurveTo(.06,-.04,0,0);
@@ -176,9 +176,9 @@ function miner(parent,x,y,z){
 }
 function emptyAsic(parent,x,y,z){
  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
- const blue=new THREE.MeshStandardMaterial({color:0x168cff,emissive:0x087dff,emissiveIntensity:1.35,metalness:.25,roughness:.35,transparent:true,opacity:.9});
+ const blue=new THREE.MeshStandardMaterial({color:0x168cff,emissive:0x087dff,emissiveIntensity:1.15,metalness:.25,roughness:.35,transparent:true,opacity:.58});
  const glass=new THREE.MeshStandardMaterial({color:0x0756a5,emissive:0x063b78,emissiveIntensity:.65,transparent:true,opacity:.22,metalness:.2,roughness:.3,side:THREE.DoubleSide});
- const edge=new THREE.LineBasicMaterial({color:0x36a5ff,transparent:true,opacity:.98});
+ const edge=new THREE.LineBasicMaterial({color:0x36a5ff,transparent:true,opacity:.38});
  const w=2.25,h=.58,d=.86,front=.47;
  // Полупрозрачная внутренняя заливка и яркий контур корпуса.
  const face=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),glass);face.position.set(0,0,front);g.add(face);
