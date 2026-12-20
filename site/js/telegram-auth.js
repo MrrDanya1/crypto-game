@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   let pollTimer = null, currentCode = null;
   async function call(data) {
-    const response = await fetch(API, { method:"POST", headers:{"Content-Type":"application/json","apikey":API_KEY}, body:JSON.stringify(data) });
+    const response = await fetch(API, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Ошибка соединения");
     return result;
