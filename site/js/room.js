@@ -143,22 +143,22 @@ function logAlongZ(x,y,z,length,r,material){
   const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,length,20,1),material);
   o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;room.add(o);return o;
 }
-for(let y=.2;y<=3.25;y+=.43){
+for(let y=.2;y<=4.45;y+=.43){
   const logMat=bark.clone();logMat.color.setHex(Math.round(y*10)%2?0xffffff:0xd9b991);
   logAlongX(0,y,-3.85,10.2,.245,logMat);
   logAlongZ(-5.0,y,0,7.7,.245,logMat);
 }
 // Компактные стены, сарай полностью открыт сверху.
-box(room,.38,3.55,.38,old,-5.0,1.55,-3.85);
-logAlongX(0,3.42,-3.85,10.2,.25,old);
-logAlongZ(-5.0,3.42,0,7.7,.25,old);
+box(room,.38,4.85,.38,old,-5.0,2.2,-3.85);
+logAlongX(0,4.55,-3.85,10.2,.25,old);
+logAlongZ(-5.0,4.55,0,7.7,.25,old);
 
 // Простая открытая обрешётка вместо сплошной крыши:
 // две продольные балки и три поперечные.
 const roofWood=mat(0x68472d,0,.96);roofWood.transparent=true;roofWood.opacity=.4;roofWood.depthWrite=false;
-logAlongX(0,3.72,-3.85,10.25,.13,roofWood);
-logAlongX(0,3.72,3.85,10.25,.13,roofWood);
-for(const x of [-4.75,0,4.75])logAlongZ(x,3.72,0,7.85,.13,roofWood);
+logAlongX(0,5.05,-3.85,10.25,.13,roofWood);
+logAlongX(0,5.05,3.85,10.25,.13,roofWood);
+for(const x of [-4.75,0,4.75])logAlongZ(x,5.05,0,7.85,.13,roofWood);
 
 
 // Три отдельных шкафа, в каждом по два ASIC.
