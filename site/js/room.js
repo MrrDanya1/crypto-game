@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createAsicModel} from './asic-models.js';
 const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9f2);scene.fog=new THREE.Fog(0xa6d4f4,75,155);
 // Чистое голубое небо с мягкими облаками и светлым горизонтом.
 const skyCanvas=document.createElement("canvas");skyCanvas.width=2048;skyCanvas.height=1024;
@@ -217,28 +218,11 @@ function updateWallet(){
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
 }
 function createInstalledAsic(modelId){
- const data=ASIC_CATALOG[modelId],g=new THREE.Group();
- const bodyMat=new THREE.MeshStandardMaterial({color:data[2],metalness:.72,roughness:.3});
- const accentMat=new THREE.MeshStandardMaterial({color:data[3],emissive:data[3],emissiveIntensity:.65,metalness:.45,roughness:.28});
- const darkMat=mat(0x080d13,.3,.55);
- const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.58,.86),bodyMat);body.castShadow=true;body.receiveShadow=true;g.add(body);
- const face=new THREE.Mesh(new THREE.BoxGeometry(2.18,.49,.045),darkMat);face.position.z=.455;g.add(face);
- const fanSpecs=[];
- if(modelId===6)fanSpecs.push([-.72,.16,.17],[-.0,.16,.17],[.72,.16,.17],[-1.08,-.16,.17],[-.36,-.16,.17],[.36,-.16,.17]);
- else if(modelId===14)fanSpecs.push([-.48,.16,.16],[.48,.16,.16],[-.48,-.16,.16],[.48,-.16,.16]);
- else if(modelId===12)fanSpecs.push([-.62,0,.205],[.62,0,.205]);
- else if(data[4]===4)fanSpecs.push([-.72,.15,.14],[.0,.15,.14],[.72,.15,.14],[-.36,-.15,.14]);
- else if(data[4]===3)fanSpecs.push([-.68,0,.17],[0,0,.17],[.68,0,.17]);
- else if(data[4]===1)fanSpecs.push([0,0,.24]);
- else fanSpecs.push([-.62,0,.19],[.62,0,.19]);
- for(const [x,y,rad] of fanSpecs){
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(rad,.022,8,24),accentMat);ring.position.set(x,y,.49);g.add(ring);
-  const hub=new THREE.Mesh(new THREE.CircleGeometry(rad*.2,16),accentMat);hub.position.set(x,y,.495);g.add(hub);
-  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const blade=new THREE.Mesh(new THREE.BoxGeometry(.018,rad*.72,.012),bodyMat);blade.position.set(x+Math.cos(a)*rad*.43,y+Math.sin(a)*rad*.43,.493);blade.rotation.z=a;g.add(blade)}
- }
- const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.75,.025,.018),accentMat);stripe.position.set(0,-.235,.49);g.add(stripe);
- const side=new THREE.Mesh(new THREE.BoxGeometry(.05,.4,.7),accentMat);side.position.set(-1.14,0,0);g.add(side);
- g.userData.modelId=modelId;return g;
+ const g=createAsicModel(modelId);
+ g.scale.setScalar(.52);
+ g.position.y=-.02;
+ g.userData.modelId=modelId;
+ return g;
 }
 function installSavedSlots(){
  slotObjects.forEach((slot,i)=>{const id=gameSave.slots[i];if(id!==null&&Number.isInteger(id)&&ASIC_CATALOG[id]){slot.userData.installed=createInstalledAsic(id);slot.add(slot.userData.installed)}});
