@@ -174,6 +174,31 @@ function miner(parent,x,y,z){
  for(const xx of [-.88,.88])box(g,.12,.09,.13,black,xx,-.32,0);
  return g;
 }
+function emptyAsic(parent,x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ const blue=new THREE.MeshStandardMaterial({color:0x168cff,emissive:0x087dff,emissiveIntensity:1.35,metalness:.25,roughness:.35,transparent:true,opacity:.9});
+ const glass=new THREE.MeshStandardMaterial({color:0x0756a5,emissive:0x063b78,emissiveIntensity:.65,transparent:true,opacity:.22,metalness:.2,roughness:.3,side:THREE.DoubleSide});
+ const edge=new THREE.LineBasicMaterial({color:0x36a5ff,transparent:true,opacity:.98});
+ const w=2.25,h=.58,d=.86,front=.47;
+ // Полупрозрачная внутренняя заливка и яркий контур корпуса.
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),glass);face.position.set(0,0,front);g.add(face);
+ const frame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),edge);g.add(frame);
+ // Передняя рамка, чтобы силуэт читался даже на тёмной полке.
+ const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,h)),edge);outline.position.z=front+.012;g.add(outline);
+ // Два контурных вентилятора справа.
+ for(const yy of [-.16,.16]){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,6,24),blue);ring.position.set(.72,yy,front+.02);g.add(ring);
+  const hub=new THREE.Mesh(new THREE.CircleGeometry(.025,12),blue);hub.position.set(.72,yy,front+.025);g.add(hub);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const blade=new THREE.Mesh(new THREE.BoxGeometry(.012,.075,.008),blue);blade.position.set(.72+Math.cos(a)*.045,yy+Math.sin(a)*.045,front+.025);blade.rotation.z=a;g.add(blade)}
+ }
+ // Короткие линии вентиляции слева.
+ for(let i=0;i<6;i++){const line=new THREE.Mesh(new THREE.BoxGeometry(.025,.025,.008),blue);line.position.set(-.86,-.19+i*.075,front+.025);g.add(line)}
+ // Яркий плюс в центре пустого места.
+ const plusH=new THREE.Mesh(new THREE.BoxGeometry(.29,.065,.025),blue);
+ const plusV=new THREE.Mesh(new THREE.BoxGeometry(.065,.29,.025),blue);
+ plusH.position.set(-.08,0,front+.04);plusV.position.copy(plusH.position);g.add(plusH,plusV);
+ return g;
+}
 function cabinet(cx){
  const g=new THREE.Group();g.position.set(cx,0,-.25);room.add(g);
  const w=3.0,d=1.5,h=3.0;
@@ -182,7 +207,7 @@ function cabinet(cx){
  for(const y of [.12,1.48,2.78])box(g,w,.1,d,wood2,0,y,0);
  for(const y of [.78,2.02]){
   box(g,w-.16,.055,.12,metal,0,y-.31,d/2-.08);
-  miner(g,0,y,0);
+  emptyAsic(g,0,y,0);
  }
  // Rear crossbars and side braces make each unit read as an independent cabinet.
  for(const y of [.18,1.48,2.72])box(g,w-.12,.07,.07,rust,0,y,-d/2+.06);
