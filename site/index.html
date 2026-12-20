@@ -50,5 +50,5 @@ function inside(){return frame.contentWindow}
 function closeGamePanels(){try{const d=inside().document;['#shopOverlay','#exchangeOverlay','#asicCardOverlay'].forEach(sel=>d.querySelector(sel)?.classList.remove('open'))}catch(e){}}
 buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';frame.style.display=tab==='account'?'none':'block';if(tab==='account'){document.getElementById('telegramModal').classList.add('open')}if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
 frame.addEventListener('load',()=>{try{const d=frame.contentDocument;const s=d.createElement('style');s.textContent='.version{display:none!important}.panel{top:10px!important;right:12px!important}nav{display:none!important}.hint{bottom:16px!important}';d.head.appendChild(s)}catch(e){}});
-</script><script src="js/telegram-auth.js?v=3"></script>
+</script><script src="js/telegram-auth.js?v=4"></script>
 </body></html>
