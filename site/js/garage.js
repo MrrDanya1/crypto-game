@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createAsicModel} from './asic-models.js';
 const host=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x252b2d);scene.fog=new THREE.Fog(0x252b2d,48,95);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(15,10,19);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(12.5,7.6,17.5);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc8d4c0,0x29251d,1.8));const sun=new THREE.DirectionalLight(0xffe6bd,2.1);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdce8e2,0x343b3c,2.15));const sun=new THREE.DirectionalLight(0xffedcf,2.35);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 // Дополнительный зелёный источник света удалён — оставлено естественное освещение.
 const mat=(c,m=0,r=.8,e=0)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e,emissiveIntensity:.7});
 // Детальные PBR-текстуры: отдельные карты цвета, рельефа и шероховатости.
@@ -68,7 +68,7 @@ function applyWood(material,kind,seed,repeatX,repeatY){
   const maps=woodMaps(kind,seed);maps.map.repeat.set(repeatX,repeatY);maps.bump.repeat.set(repeatX,repeatY);maps.rough.repeat.set(repeatX,repeatY);
   material.map=maps.map;material.bumpMap=maps.bump;material.bumpScale=kind==="floor"?.075:.055;material.roughnessMap=maps.rough;material.needsUpdate=true;
 }
-const wood=mat(0x9a7048,0,.94),wood2=mat(0xb18457,0,.92),old=mat(0x755238,0,.98),floorMat=mat(0x8a6544,0,.96),metal=mat(0x55584f,.72,.48),rust=mat(0x70442c,.65,.7),dark=mat(0x202923,.3,.6),black=mat(0x080c0a,.2,.6),green=mat(0x83d56c,.25,.3,0x285c22);
+const wood=mat(0x9a7048,0,.94),wood2=mat(0xb18457,0,.92),old=mat(0x755238,0,.98),floorMat=mat(0x8a6544,0,.96),metal=mat(0x53636a,.72,.42),rust=mat(0x46565b,.65,.58),dark=mat(0x202923,.3,.6),black=mat(0x080c0a,.2,.6),green=mat(0x83d56c,.25,.3,0x285c22);
 applyWood(wood,"wall",11,1.6,1);applyWood(wood2,"wall",29,1.4,1);applyWood(old,"old",47,1.2,1);applyWood(floorMat,"floor",73,1.15,1);
 function box(p,w,h,d,m,x,y,z,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function beam(p,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;p.add(o);return o}
@@ -81,7 +81,7 @@ for(let i=0;i<42000;i++){const x=cr()*1024,y=cr()*1024,v=cr();cc.fillStyle=v>.5?
 for(let i=0;i<65;i++){const x=cr()*1024,y=cr()*1024;cc.strokeStyle="rgba(39,42,41,.16)";cc.lineWidth=1+cr()*2;cc.beginPath();cc.moveTo(x,y);cc.lineTo(x+(cr()-.5)*140,y+(cr()-.5)*90);cc.stroke()}
 const concreteTex=new THREE.CanvasTexture(concreteCanvas);concreteTex.colorSpace=THREE.SRGBColorSpace;concreteTex.wrapS=concreteTex.wrapT=THREE.RepeatWrapping;concreteTex.repeat.set(3,2);
 const concrete=mat(0xffffff,0,.96);concrete.map=concreteTex;concrete.needsUpdate=true;
-const wallPaint=mat(0x85877f,0,.88),wallLower=mat(0x424b4c,.35,.72),ceiling=mat(0x343b3c,.45,.72);
+const wallPaint=mat(0x969b96,0,.88),wallLower=mat(0x465256,.35,.72),ceiling=mat(0x343b3c,.45,.72);
 const garageBlue=mat(0x31566a,.55,.55),yellow=mat(0xd0a33d,.25,.6),worktop=mat(0x594a3a,.25,.75);
 box(room,12,.28,10,concrete,0,-.22,0);
 const wallH=5.1;
@@ -104,11 +104,11 @@ const shutter=new THREE.Group();shutter.position.set(0,3.72,4.55);room.add(shutt
 for(let y=0;y<1.15;y+=.16){box(shutter,7.0,.105,.07,garageBlue,0,y,0);box(shutter,7.0,.018,.075,metal,0,y+.055,.005)}
 for(const x of [-3.35,3.35]){beam(room,[x,4.45,4.55],[x,4.9,4.55],.055,metal)}
 // Roof trusses and industrial lighting.
-for(const x of [-5.5,-2.75,0,2.75,5.5]){beam(room,[x,4.95,-4.8],[x,4.95,4.65],.055,metal)}
-for(const z of [-3.2,0,3.2]){box(room,3.2,.12,.48,metal,-1.7,4.82,z);box(room,3.2,.12,.48,metal,1.7,4.82,z);
+for(const x of [-5.7,5.7]){beam(room,[x,4.95,-4.8],[x,4.95,4.65],.065,metal)}
+for(const z of [-3.2,0,3.2]){box(room,5.8,.10,.24,metal,0,4.82,z);
  const lampMat=new THREE.MeshStandardMaterial({color:0xe9f0df,emissive:0xc9d9b8,emissiveIntensity:1.2});
  box(room,2.1,.07,.22,lampMat,0,4.68,z);
- const light=new THREE.PointLight(0xffedc9,1.0,9);light.position.set(0,4.35,z);room.add(light);
+ const light=new THREE.PointLight(0xffedc9,1.65,11);light.position.set(0,4.35,z);room.add(light);
 }
 // Workbench, pegboard, drawers and a small tool cabinet along the back wall.
 box(room,2.7,.16,.85,worktop,-4.25,1.18,-3.95);
@@ -212,7 +212,7 @@ let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
  const installed=gameSave.slots.filter(Boolean).length;
- const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
+ const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 12";
  const rate=document.querySelector("#miningRate");if(rate)rate.textContent=miningRatePerMinute().toLocaleString("ru-RU")+" CR/мин";
 }
 function createInstalledAsic(modelId){
@@ -246,7 +246,7 @@ function openShop(slotIndex){
  closeAsicCard();
  activeSlot=slotIndex;
  const overlay=document.querySelector("#shopOverlay");overlay.classList.add("open");
- document.querySelector("#shopSlotLabel").textContent="МЕСТО "+(slotIndex+1)+" / 6";
+ document.querySelector("#shopSlotLabel").textContent="МЕСТО "+(slotIndex+1)+" / 12";
  renderShop();
 }
 function closeShop(){document.querySelector("#shopOverlay").classList.remove("open");activeSlot=-1}
@@ -347,15 +347,15 @@ function buyAndInstall(modelId){
 
 function buildRack(){
  const g=new THREE.Group();g.position.set(0,0,-1.25);room.add(g);
- const w=10.2,d=1.55,h=4.35;
+ const w=9.6,d=1.8,h=4.2;
  // Four continuous steel shelves, each with three individually clickable ASIC positions.
  for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])box(g,.11,h,.11,metal,x,h/2,z);
  for(const x of [-w/2,-1.7,1.7,w/2])box(g,.075,h,.075,metal,x,h/2,0);
- const levels=[.68,1.72,2.76,3.8];
+ const levels=[.66,1.66,2.66,3.66];
  for(const y of levels){
   box(g,w,.12,d,metal,0,y,0);
   box(g,w-.18,.045,.08,garageBlue,0,y-.1,d/2-.08);
-  for(const x of [-3.15,0,3.15]){
+  for(const x of [-3.0,0,3.0]){
    const slot=new THREE.Group();slot.position.set(x,y+.34,d*.12);g.add(slot);
    slotObjects.push(slot);slot.userData.emptyGraphic=emptyAsic(slot,0,0,0);
   }
@@ -378,11 +378,11 @@ document.querySelector('#shopOverlay').addEventListener('click',e=>{if(e.target.
 document.querySelector('#asicCardClose').onclick=closeAsicCard;
 document.querySelector('#sellAsicButton').onclick=requestSellAsic;
 document.querySelector('#asicCardOverlay').addEventListener('click',e=>{if(e.target.id==='asicCardOverlay')closeAsicCard()});
-const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,1.8,0);controls.minDistance=5;controls.maxDistance=24;controls.minPolarAngle=.45;controls.maxPolarAngle=1.42;controls.minAzimuthAngle=-1.15;controls.maxAzimuthAngle=1.15;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2.0,-.55);controls.minDistance=5;controls.maxDistance=24;controls.minPolarAngle=.45;controls.maxPolarAngle=1.42;controls.minAzimuthAngle=-1.15;controls.maxAzimuthAngle=1.15;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
-document.querySelector('#overview').onclick=()=>{camera.position.set(13,9,16);controls.target.set(0,1.8,0);active('overview')};
-document.querySelector('#front').onclick=()=>{camera.position.set(0,6.2,19);controls.target.set(0,1.8,0);active('front')};
-document.querySelector('#inside').onclick=()=>{camera.position.set(9,6.5,13);controls.target.set(0,1.8,-1.0);active('inside')};
+document.querySelector('#overview').onclick=()=>{camera.position.set(12.5,7.6,17.5);controls.target.set(0,2.0,-.55);active('overview')};
+document.querySelector('#front').onclick=()=>{camera.position.set(0,5.8,19);controls.target.set(0,2.0,-.55);active('front')};
+document.querySelector('#inside').onclick=()=>{camera.position.set(8.5,6.2,14);controls.target.set(0,2.0,-1.0);active('inside')};
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);const t=clock.getElapsedTime();
