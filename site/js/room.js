@@ -176,7 +176,7 @@ function miner(parent,x,y,z){
  return g;
 }
 function emptyAsic(parent,x,y,z){
- const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ const g=new THREE.Group();g.name="empty-asic-silhouette";g.position.set(x,y,z);parent.add(g);
  const blue=new THREE.MeshStandardMaterial({color:0x168cff,emissive:0x087dff,emissiveIntensity:1.15,metalness:.25,roughness:.35,transparent:true,opacity:.58});
  const glass=new THREE.MeshStandardMaterial({color:0x0756a5,emissive:0x063b78,emissiveIntensity:.65,transparent:true,opacity:.22,metalness:.2,roughness:.3,side:THREE.DoubleSide});
  const edge=new THREE.LineBasicMaterial({color:0x36a5ff,transparent:true,opacity:.38});
@@ -224,8 +224,24 @@ function createInstalledAsic(modelId){
  g.userData.modelId=modelId;
  return g;
 }
+function removeEmptySilhouette(slot){
+ const empty=slot.userData.emptyGraphic;
+ if(empty){slot.remove(empty);empty.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>m.dispose())}});slot.userData.emptyGraphic=null;}
+ // Safety cleanup for any older silhouette groups left in this slot.
+ for(const child of [...slot.children]){
+  if(child.name==="empty-asic-silhouette"||child.userData.emptySlotGraphic){
+   slot.remove(child);child.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>m.dispose())}});
+  }
+ }
+}
 function installSavedSlots(){
- slotObjects.forEach((slot,i)=>{const id=gameSave.slots[i];if(id!==null&&Number.isInteger(id)&&ASIC_CATALOG[id]){slot.userData.installed=createInstalledAsic(id);slot.add(slot.userData.installed)}});
+ slotObjects.forEach((slot,i)=>{
+  const id=gameSave.slots[i];
+  if(id!==null&&Number.isInteger(id)&&ASIC_CATALOG[id]){
+   removeEmptySilhouette(slot);
+   slot.userData.installed=createInstalledAsic(id);slot.add(slot.userData.installed);
+  }
+ });
  updateWallet();
 }
 function openShop(slotIndex){
@@ -252,8 +268,7 @@ function buyAndInstall(modelId){
  if(activeSlot<0||gameSave.slots[activeSlot]!==null)return;
  const item=ASIC_CATALOG[modelId];if(gameSave.balance<item[1])return;
  gameSave.balance-=item[1];gameSave.slots[activeSlot]=modelId;
- const slot=slotObjects[activeSlot];slot.children.slice().forEach(child=>{if(child.userData.emptySlotGraphic){slot.remove(child)}});
- const old=slot.userData.emptyGraphic;if(old){slot.remove(old);old.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ const slot=slotObjects[activeSlot];removeEmptySilhouette(slot);
  slot.userData.installed=createInstalledAsic(modelId);slot.add(slot.userData.installed);
  saveGame();updateWallet();closeShop();
 }
