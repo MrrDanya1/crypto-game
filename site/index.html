@@ -1,60 +1,67 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#070b10">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b10">
 <title>CRYPTOCHAIN — Главное меню</title>
 <style>
-:root{color-scheme:dark;--bg:#070b10;--panel:#0d151c;--line:#1d3435;--mint:#43e6b5;--muted:#91a5ad;--white:#edf8f5}
+:root{color-scheme:dark;--bg:#070b10;--panel:#0d151c;--line:#243b3a;--mint:#54e6b5;--muted:#91a5ad;--white:#edf8f5}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#16443b 0,transparent 42%),linear-gradient(145deg,#080e13,#06090e 68%);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#29403b 1px,transparent 1px),linear-gradient(90deg,#29403b 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
-.wrap{position:relative;max-width:1120px;margin:auto;padding:24px 22px 40px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #203332;padding-bottom:17px}
-.brand{font-size:12px;letter-spacing:4px;font-weight:900;color:var(--mint)}.build{font:10px ui-monospace,monospace;color:#8aa49b;border:1px solid #29433b;background:#0b1714;padding:7px 10px;border-radius:8px}
-.hero{padding:42px 0 30px;display:grid;grid-template-columns:1.35fr .65fr;gap:25px;align-items:center}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#174b3d 0,transparent 42%),radial-gradient(ellipse at 100% 70%,#102b31 0,transparent 36%),#070b10;color:var(--white);font-family:Inter,system-ui,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.1;background-image:linear-gradient(#45645b 1px,transparent 1px),linear-gradient(90deg,#45645b 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+.wrap{position:relative;max-width:1120px;margin:auto;padding:22px 22px 35px}
+header{height:48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #203532}
+.brand{font-size:12px;letter-spacing:3.5px;font-weight:900;color:var(--mint)}.brand span{color:#66847c}
+.build{font:10px ui-monospace,monospace;color:#91aaa0;border:1px solid #29433b;background:#0b1714;padding:7px 10px;border-radius:8px}
+.hero{padding:42px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:25px;align-items:center}
 .kicker{color:#7eddbb;font-size:10px;letter-spacing:3px;font-weight:800}
-h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-3px;margin:13px 0 14px;font-weight:900}
-h1 span{color:var(--mint)}
-.lead{max-width:580px;color:#9eb0b6;font-size:14px;line-height:1.7;margin:0}
-.heroArt{height:210px;position:relative;border:1px solid #24443d;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#1d6b55 0,#102a27 32%,#0a1419 70%);box-shadow:inset 0 0 55px #1e6b4c22,0 20px 70px #0007}
-.heroArt:before{content:"";position:absolute;width:180px;height:95px;left:50%;top:50%;transform:translate(-50%,-40%) skewY(-7deg);border:2px solid #55f0c1;border-radius:12px;background:linear-gradient(145deg,#284e48,#0a1719);box-shadow:0 0 30px #43e6b555,0 15px 25px #000b}
-.heroArt:after{content:"";position:absolute;width:52px;height:52px;left:50%;top:51%;transform:translate(-50%,-30%);border:5px dotted #8cf7d2;border-radius:50%;box-shadow:0 0 20px #43e6b5}
-.artLabel{position:absolute;left:16px;bottom:14px;color:#a7d8c6;font:10px ui-monospace,monospace;letter-spacing:2px}
-.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:18px 0 13px}.sectionHead h2{margin:0;font-size:19px;letter-spacing:-.4px}.sectionHead span{font-size:10px;color:#718a88;letter-spacing:1.5px}
+h1{font-size:clamp(42px,7vw,78px);line-height:.93;letter-spacing:-4px;margin:14px 0 17px;font-weight:950}
+h1 span{color:var(--mint)}.lead{max-width:570px;color:#9eb0b6;font-size:14px;line-height:1.7;margin:0}
+.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 17px;border-radius:10px;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:1px;transition:.2s}
+.primary{background:var(--mint);color:#062018;border:1px solid var(--mint);box-shadow:0 8px 30px #43e6b522}.primary:hover{background:#83f5ce;transform:translateY(-2px)}
+.secondary{background:#101b20;color:#d9ebe5;border:1px solid #34534c}.secondary:hover{border-color:var(--mint)}
+.heroArt{height:250px;position:relative;border:1px solid #31584d;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#216b53 0,#15352e 35%,#0a1419 75%);box-shadow:inset 0 0 65px #1e6b4c22,0 24px 70px #0008}
+.floor{position:absolute;left:8%;right:8%;bottom:18%;height:2px;background:#67e5b7;box-shadow:0 0 25px #43e6b5}
+.miner{position:absolute;left:50%;top:47%;width:210px;height:95px;transform:translate(-50%,-50%) skewY(-5deg);border:2px solid #66edc2;border-radius:10px;background:linear-gradient(145deg,#294b46,#0b1719 65%);box-shadow:0 0 35px #43e6b566,0 20px 30px #000b}
+.miner:before,.miner:after{content:"";position:absolute;top:17px;width:47px;height:47px;border:5px solid #70f1c5;border-radius:50%;box-shadow:inset 0 0 12px #43e6b5,0 0 14px #43e6b566}
+.miner:before{left:32px}.miner:after{right:32px}
+.miner i{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);background:#a9ffdc;border-radius:50%;box-shadow:0 0 12px #43e6b5}
+.artLabel{position:absolute;left:17px;bottom:15px;color:#a7d8c6;font:10px ui-monospace,monospace;letter-spacing:2px}
+.artStatus{position:absolute;right:15px;top:15px;color:#91edc3;font:9px ui-monospace,monospace;letter-spacing:1px}.artStatus:before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#55e8a9;box-shadow:0 0 10px #55e8a9}
+.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:12px 0 13px}.sectionHead h2{margin:0;font-size:19px;letter-spacing:-.4px}.sectionHead span{font-size:10px;color:#718a88;letter-spacing:1.5px}
 .locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.location{position:relative;min-height:185px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:inherit;padding:19px;border:1px solid #29413e;border-radius:16px;background:linear-gradient(125deg,#12221f,#0b141a 75%);transition:.2s}
+.location{position:relative;min-height:190px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:inherit;padding:19px;border:1px solid #29413e;border-radius:16px;background:linear-gradient(125deg,#14251f,#0b141a 75%);transition:.2s}
+.location.garage{background:linear-gradient(125deg,#172522,#0b151b 75%)}
 .location:hover{transform:translateY(-3px);border-color:#4bcba2;box-shadow:0 12px 35px #0005}
 .location:after{content:attr(data-num);position:absolute;right:13px;top:-18px;font-size:110px;font-weight:900;color:#b8ffe10b;line-height:1}
-.locTop{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.locTag{font:9px ui-monospace,monospace;letter-spacing:1.7px;color:#83c9ad}.locIcon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #386154;border-radius:10px;background:#10251f;color:var(--mint);font-size:17px}
-.location h3{position:relative;z-index:1;margin:20px 0 5px;font-size:22px}.location p{position:relative;z-index:1;margin:0;color:#91a6a4;font-size:12px;line-height:1.5;max-width:340px}
-.open{position:relative;z-index:1;margin-top:18px;color:var(--mint);font-size:10px;font-weight:900;letter-spacing:1.5px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.tool{display:flex;align-items:center;gap:14px;padding:15px 17px;border:1px solid #1f3836;border-radius:14px;background:#0b1419;text-decoration:none;color:inherit;transition:.2s}.tool:hover{border-color:#3cae8c;background:#0e1b1d}.toolIcon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:#102a24;border:1px solid #275744;color:#69e7b9;font-size:19px}.tool b{display:block;font-size:13px}.tool small{display:block;margin-top:4px;color:#829895;font-size:10px}
+.locTop{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.locTag{font:9px ui-monospace,monospace;letter-spacing:1.7px;color:#83c9ad}.locIcon{width:37px;height:37px;display:grid;place-items:center;border:1px solid #386154;border-radius:10px;background:#10251f;color:var(--mint);font-size:18px}
+.location h3{position:relative;z-index:1;margin:18px 0 5px;font-size:22px}.location p{position:relative;z-index:1;margin:0;color:#91a6a4;font-size:12px;line-height:1.5;max-width:340px}
+.open{position:relative;z-index:1;margin-top:17px;color:var(--mint);font-size:10px;font-weight:900;letter-spacing:1.5px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tool{display:flex;align-items:center;gap:14px;padding:15px 17px;border:1px solid #1f3836;border-radius:14px;background:#0b1419;text-decoration:none;color:inherit;transition:.2s}.tool:hover{border-color:#3cae8c;background:#0e1b1d}
+.toolIcon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:#102a24;border:1px solid #275744;color:#69e7b9;font-size:19px}
+.tool b{display:block;font-size:13px}.tool small{display:block;margin-top:4px;color:#829895;font-size:10px}
 .footer{margin-top:27px;padding-top:15px;border-top:1px solid #1c302f;color:#5f7773;font-size:10px;display:flex;justify-content:space-between;gap:10px}
-@media(max-width:700px){.wrap{padding:17px 14px 28px}.hero{grid-template-columns:1fr;padding:32px 0 18px;gap:20px}.heroArt{height:145px}.locations{grid-template-columns:1fr}.location{min-height:165px}.tools{grid-template-columns:1fr 1fr;gap:9px}.tool{padding:12px;gap:9px}.toolIcon{width:34px;height:34px}.tool b{font-size:11px}.tool small{font-size:9px}.footer{font-size:9px}}
-@media(max-width:390px){.tools{grid-template-columns:1fr}h1{letter-spacing:-2px}}
+@media(max-width:700px){.wrap{padding:16px 14px 28px}.hero{grid-template-columns:1fr;padding:30px 0 24px;gap:20px}.heroArt{height:170px}.miner{width:175px;height:78px}.miner:before,.miner:after{width:38px;height:38px;top:15px}.miner:before{left:26px}.miner:after{right:26px}.locations{grid-template-columns:1fr}.location{min-height:165px}.tools{gap:9px}.tool{padding:12px;gap:9px}.toolIcon{width:35px;height:35px}.tool b{font-size:11px}.tool small{font-size:9px}.footer{font-size:9px;flex-direction:column}}
+@media(max-width:390px){.tools{grid-template-columns:1fr}h1{letter-spacing:-2px}.brand{font-size:10px;letter-spacing:2px}.build{font-size:9px}}
 </style>
 </head>
-<body>
-<main class="wrap">
-<header class="top"><div class="brand">CRYPTOCHAIN <span style="color:#65877e">/</span> VIRTUAL MINING</div><div class="build">MAIN MENU · BUILD 1.0.0</div></header>
+<body><main class="wrap">
+<header><div class="brand">CRYPTOCHAIN <span>/</span> VIRTUAL MINING</div><div class="build">MAIN MENU · BUILD 1.0.1</div></header>
 <section class="hero">
-<div><div class="kicker">ТВОЯ ФЕРМА. ТВОИ ПРАВИЛА.</div><h1>СТРОЙ.<br><span>МАЙНИ.</span><br>РАЗВИВАЙСЯ.</h1><p class="lead">Создай собственную майнинг-империю. Покупай ASIC, добывай BTCX, продавай криптовалюту и расширяй ферму.</p></div>
-<div class="heroArt"><div class="artLabel">ASIC SYSTEM // ONLINE</div></div>
+<div><div class="kicker">ТВОЯ ФЕРМА. ТВОИ ПРАВИЛА.</div><h1>СТРОЙ.<br><span>МАЙНИ.</span><br>РАЗВИВАЙСЯ.</h1><p class="lead">Создай собственную майнинг-империю. Покупай ASIC, добывай BTCX, следи за курсом на бирже и расширяй свою ферму.</p>
+<div class="actions"><a class="action primary" href="garage.html">ПРОДОЛЖИТЬ ИГРУ ↗</a><a class="action secondary" href="#locations">ВЫБРАТЬ ЛОКАЦИЮ</a></div></div>
+<div class="heroArt"><div class="artStatus">MINING SYSTEM ONLINE</div><div class="miner"><i></i></div><div class="floor"></div><div class="artLabel">CRYPTOCHAIN // ASIC CORE</div></div>
 </section>
-<div class="sectionHead"><h2>Выбери локацию</h2><span>MINING LOCATIONS</span></div>
+<div class="sectionHead" id="locations"><h2>Выбери локацию</h2><span>MINING LOCATIONS</span></div>
 <section class="locations">
 <a class="location" href="room.html" data-num="01"><div class="locTop"><span class="locTag">LOCATION 01 · STARTER</span><span class="locIcon">⌂</span></div><div><h3>Старый сарай</h3><p>Первая майнинг-точка. 3 шкафа и 6 мест для ASIC.</p><div class="open">ВОЙТИ В ЛОКАЦИЮ ↗</div></div></a>
-<a class="location" href="garage.html" data-num="02"><div class="locTop"><span class="locTag">LOCATION 02 · EXPANSION</span><span class="locIcon">▦</span></div><div><h3>Гараж деда</h3><p>Больше пространства. 4 стеллажа и 12 мест для ASIC.</p><div class="open">ВОЙТИ В ЛОКАЦИЮ ↗</div></div></a>
+<a class="location garage" href="garage.html" data-num="02"><div class="locTop"><span class="locTag">LOCATION 02 · EXPANSION</span><span class="locIcon">▦</span></div><div><h3>Гараж деда</h3><p>Больше пространства. 4 стеллажа и 12 мест для ASIC.</p><div class="open">ВОЙТИ В ЛОКАЦИЮ ↗</div></div></a>
 </section>
 <div class="sectionHead"><h2>Инструменты</h2><span>YOUR WORKSHOP</span></div>
 <section class="tools">
-<a class="tool" href="asic-gallery.html"><span class="toolIcon">▤</span><span><b>Коллекция ASIC</b><small>15 моделей майнеров</small></span></a>
+<a class="tool" href="asic-gallery.html"><span class="toolIcon">▤</span><span><b>Коллекция ASIC</b><small>Все 15 моделей майнеров</small></span></a>
 <a class="tool" href="asic.html"><span class="toolIcon">◈</span><span><b>3D-модель ASIC</b><small>Рассмотреть устройство</small></span></a>
 </section>
 <footer class="footer"><span>CRYPTOCHAIN © 2026</span><span>ВСЕ МОНЕТЫ И ПОКАЗАТЕЛИ ВИРТУАЛЬНЫЕ</span></footer>
-</main>
-</body>
-</html>
+</main></body></html>
