@@ -1,6 +1,6 @@
 (() => {
   const API = "https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
-  const API_KEY = "sb_publishable__we-RrcCUuiDn6NTcR1uFg_VvYBmKTc";
+  const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdGpxdXNvZmp1bHp2ZmFybnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3Nzc5NTgsImV4cCI6MjExMzM1Mzk1OH0.QVD_d15eEEWUzU3Xvc1s7JYttlzfGSCX8fZsdWFuM6k";
   const STORAGE = "cryptochain_telegram_session_v1";
   const modal = document.getElementById("telegramModal");
   if (!modal) return;
