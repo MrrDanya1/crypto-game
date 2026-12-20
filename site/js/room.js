@@ -203,6 +203,7 @@ function emptyAsic(parent,x,y,z){
 
 // Магазин ASIC и сохранение фермы в браузере.
 const ASIC_CATALOG=[["CC-ASIC X1",4500,2504518,1500853,2,"Базовый майнер с двумя вентиляторами."],["CC-ASIC Vortex",6200,2502974,4103679,4,"Четыре вентилятора для усиленного охлаждения."],["CC-ASIC Titan",8500,3357251,16753722,2,"Усиленный бронированный корпус."],["CC-ASIC Nano",5200,2440514,2221761,2,"Компактный ASIC с аккуратной передней панелью."],["CC-ASIC Hydro",12500,2505552,4761855,2,"Система с жидкостным охлаждением."],["CC-ASIC Blade",9800,3159875,10189823,3,"Тонкий серверный модуль."],["CC-ASIC Hexa",14500,2636604,4710561,6,"Шесть вентиляторов в шахматной компоновке."],["CC-ASIC Tower",11000,3160907,4377087,1,"Башенная система охлаждения."],["CC-ASIC TwinCore",16500,3421506,16739741,2,"Два независимых охлаждающих блока."],["CC-ASIC Phantom",18500,2437956,9431807,3,"Открытая конструкция с вентиляцией."],["CC-ASIC Glacier",22000,10202812,4177151,2,"Светлый корпус с жидкостным контуром."],["CC-ASIC Inferno",26000,4797229,16740667,1,"Турбинная система охлаждения."],["CC-ASIC Matrix",30000,2702645,9365084,2,"Два крупных отдельных вентилятора."],["CC-ASIC Stealth",34000,1515307,10203135,2,"Закрытый корпус с лаконичной панелью."],["CC-ASIC Quantum",42000,2700871,2224061,4,"Флагман с симметричной системой охлаждения."]];
+const ASIC_POWER_W=[850,1200,1450,650,2100,1600,2400,1900,2600,2800,3200,3600,3900,4100,4800];
 const SAVE_KEY="cryptochain_old_shed_v1";
 let gameSave;
 try{gameSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch{gameSave=null}
@@ -225,7 +226,8 @@ function collectMiningIncome(now=Date.now()){
  return earned;
 }
 const slotObjects=[];
-let activeSlot=-1;
+let activeSlot=-1,selectedAsicSlot=-1,saleConfirmTimer=null,saleConfirmUntil=0;
+let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
  const installed=gameSave.slots.filter(Boolean).length;
@@ -260,12 +262,85 @@ function installSavedSlots(){
  updateWallet();
 }
 function openShop(slotIndex){
+ closeAsicCard();
  activeSlot=slotIndex;
  const overlay=document.querySelector("#shopOverlay");overlay.classList.add("open");
  document.querySelector("#shopSlotLabel").textContent="МЕСТО "+(slotIndex+1)+" / 6";
  renderShop();
 }
 function closeShop(){document.querySelector("#shopOverlay").classList.remove("open");activeSlot=-1}
+function clearSaleConfirmation(){
+ if(saleConfirmTimer){clearInterval(saleConfirmTimer);saleConfirmTimer=null}
+ saleConfirmUntil=0;
+ const button=document.querySelector("#sellAsicButton");
+ if(button&&selectedAsicSlot>=0){
+  const id=gameSave.slots[selectedAsicSlot],price=Number.isInteger(id)&&ASIC_CATALOG[id]?Math.floor(ASIC_CATALOG[id][1]*.7):0;
+  button.textContent="ПРОДАТЬ ЗА "+price.toLocaleString("ru-RU")+" CR";
+ }
+}
+function closeAsicCard(){
+ clearSaleConfirmation();
+ document.querySelector("#asicCardOverlay").classList.remove("open");
+ selectedAsicSlot=-1;
+ if(previewRenderer){previewRenderer.dispose();previewRenderer.domElement.remove();previewRenderer=null}
+ previewScene=null;previewCamera=null;previewModel=null;
+}
+function setupAsicPreview(modelId){
+ const host=document.querySelector("#asicPreview");host.innerHTML="";
+ previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0x101c28);
+ previewCamera=new THREE.PerspectiveCamera(36,1,.1,100);
+ previewCamera.position.set(5.5,3.1,6.5);previewCamera.lookAt(0,0,0);
+ previewRenderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+ previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ previewRenderer.setSize(Math.max(220,host.clientWidth),220);
+ previewRenderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(previewRenderer.domElement);
+ previewScene.add(new THREE.HemisphereLight(0xd8eaff,0x26303b,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(4,6,5);previewScene.add(key);
+ const rim=new THREE.DirectionalLight(0x3c9fff,1.5);rim.position.set(-5,2,-4);previewScene.add(rim);
+ previewModel=createAsicModel(modelId);previewModel.scale.setScalar(.78);previewScene.add(previewModel);
+ const bounds=new THREE.Box3().setFromObject(previewModel),center=bounds.getCenter(new THREE.Vector3());
+ previewModel.position.sub(center);
+ previewCamera.lookAt(0,0,0);
+}
+function openAsicCard(slotIndex){
+ const id=gameSave.slots[slotIndex];if(!Number.isInteger(id)||!ASIC_CATALOG[id])return;
+ closeShop();clearSaleConfirmation();selectedAsicSlot=slotIndex;
+ const item=ASIC_CATALOG[id],salePrice=Math.floor(item[1]*.7);
+ document.querySelector("#asicCardName").textContent=item[0];
+ document.querySelector("#asicCardDescription").textContent=item[5];
+ document.querySelector("#asicCardIncome").textContent=Math.max(1,Math.round(item[1]*.012)).toLocaleString("ru-RU")+" CR/мин";
+ document.querySelector("#asicCardPower").textContent=ASIC_POWER_W[id].toLocaleString("ru-RU")+" Вт";
+ document.querySelector("#asicCardPrice").textContent=item[1].toLocaleString("ru-RU")+" CR";
+ document.querySelector("#sellAsicButton").textContent="ПРОДАТЬ ЗА "+salePrice.toLocaleString("ru-RU")+" CR";
+ document.querySelector("#asicCardOverlay").classList.add("open");
+ setupAsicPreview(id);
+}
+function sellSelectedAsic(){
+ const index=selectedAsicSlot,id=gameSave.slots[index];
+ if(index<0||!Number.isInteger(id)||!ASIC_CATALOG[id])return;
+ collectMiningIncome();
+ const refund=Math.floor(ASIC_CATALOG[id][1]*.7),slot=slotObjects[index];
+ if(slot.userData.installed){
+  const model=slot.userData.installed;slot.remove(model);
+  model.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose())}});
+  slot.userData.installed=null;
+ }
+ gameSave.balance+=refund;gameSave.slots[index]=null;
+ slot.userData.emptyGraphic=emptyAsic(slot,0,0,0);
+ saveGame();updateWallet();closeAsicCard();
+}
+function requestSellAsic(){
+ if(selectedAsicSlot<0)return;
+ if(Date.now()<=saleConfirmUntil&&saleConfirmUntil>0){sellSelectedAsic();return}
+ clearSaleConfirmation();saleConfirmUntil=Date.now()+3000;
+ const button=document.querySelector("#sellAsicButton");
+ let remaining=3;button.textContent="ВЫ УВЕРЕНЫ? "+remaining;
+ saleConfirmTimer=setInterval(()=>{
+  remaining--;
+  if(remaining<=0){clearSaleConfirmation();return}
+  button.textContent="ВЫ УВЕРЕНЫ? "+remaining;
+ },1000);
+}
 function renderShop(){
  const grid=document.querySelector("#shopGrid");grid.innerHTML="";
  ASIC_CATALOG.forEach((item,id)=>{
@@ -310,9 +385,12 @@ setInterval(()=>collectMiningIncome(),1000);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downPoint=null;
 slotObjects.forEach((slot,index)=>{const hit=new THREE.Mesh(new THREE.BoxGeometry(2.75,.82,1.15),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.slotIndex=index;slot.add(hit);slot.userData.hitArea=hit;});
 renderer.domElement.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
-renderer.domElement.addEventListener('pointerup',e=>{if(!downPoint||Math.hypot(e.clientX-downPoint.x,e.clientY-downPoint.y)>8){downPoint=null;return;}pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(slotObjects.map(s=>s.userData.hitArea),false);if(hits.length){const i=hits[0].object.userData.slotIndex;if(gameSave.slots[i]===null)openShop(i);}downPoint=null;});
+renderer.domElement.addEventListener('pointerup',e=>{if(!downPoint||Math.hypot(e.clientX-downPoint.x,e.clientY-downPoint.y)>8){downPoint=null;return;}pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(slotObjects.map(s=>s.userData.hitArea),false);if(hits.length){const i=hits[0].object.userData.slotIndex;if(gameSave.slots[i]===null)openShop(i);else openAsicCard(i);}downPoint=null;});
 document.querySelector('#shopClose').onclick=closeShop;
 document.querySelector('#shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')closeShop()});
+document.querySelector('#asicCardClose').onclick=closeAsicCard;
+document.querySelector('#sellAsicButton').onclick=requestSellAsic;
+document.querySelector('#asicCardOverlay').addEventListener('click',e=>{if(e.target.id==='asicCardOverlay')closeAsicCard()});
 const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.minPolarAngle=.7;controls.maxPolarAngle=1.35;controls.minAzimuthAngle=-.12;controls.maxAzimuthAngle=1.35;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
 document.querySelector('#overview').onclick=()=>{camera.position.set(15,10,19);controls.target.set(0,1.7,0);active('overview')};
@@ -323,5 +401,6 @@ function animate(){
  requestAnimationFrame(animate);const t=clock.getElapsedTime();
  birds.forEach(({bird,left,right,offset})=>{bird.position.set(-15+((t*1.35+offset*2.4)%30),7.8+Math.sin(t*1.7+offset)*.55,-10-offset*.75);bird.rotation.y=.08;left.rotation.z=Math.sin(t*7.5+offset)*.72;right.rotation.z=-Math.sin(t*7.5+offset)*.72});
  controls.update();renderer.render(scene,camera);
+ if(previewRenderer&&previewScene&&previewCamera){if(previewModel)previewModel.rotation.y=t*.22;previewRenderer.render(previewScene,previewCamera)}
 }animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));if(previewRenderer){const host=document.querySelector("#asicPreview");previewRenderer.setSize(Math.max(220,host.clientWidth),220);previewCamera.aspect=Math.max(220,host.clientWidth)/220;previewCamera.updateProjectionMatrix()}});
