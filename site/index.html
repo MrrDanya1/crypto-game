@@ -34,34 +34,21 @@
 </style></head><body>
 <iframe id="game" src="room.html" title="Старый сарай"></iframe>
 <section id="leaders"><div class="leaderBox"><h2>ЛИДЕРЫ</h2><p>Таблица лидеров пока готовится. Здесь появится рейтинг игроков по стоимости фермы, добыче и накопленной криптовалюте.</p></div></section>
-<section id="profile"><div class="profileBox"><h2>ПРОФИЛЬ</h2><p class="profileMuted">Привяжи Telegram к аккаунту CRYPTOCHAIN. Прогресс фермы пока хранится на этом устройстве.</p><div id="profileStatus" class="profileStatus">Ты пока не вошёл в аккаунт.</div><button id="telegramLogin" class="profileAction">Войти через Telegram</button><button id="telegramLogout" class="profileSecondary" style="display:none">Выйти из аккаунта</button></div></section>
+
 <nav class="bottom">
 <button class="navbtn active" data-tab="menu"><span class="ico">⌂</span>МЕНЮ</button>
 <button class="navbtn" data-tab="exchange"><span class="ico">⇄</span>БИРЖА</button>
 <button class="navbtn" data-tab="shop"><span class="ico">▦</span>МАГАЗИН</button>
 <button class="navbtn" data-tab="leaders"><span class="ico">♛</span>ЛИДЕРЫ</button>
-<button class="navbtn" data-tab="account"><span class="ico">♙</span>АККАУНТ</button>
-<button class="navbtn" data-tab="profile"><span class="ico">◎</span>ПРОФИЛЬ</button>
+<button class="navbtn" data-tab="account"><span class="ico">◎</span>ПРОФИЛЬ</button>
 </nav>
 <div id="telegramModal"><div class="tgWindow"><button class="tgClose" id="tgClose">×</button><h2>Аккаунт CRYPTOCHAIN</h2><p id="tgIntro">Войди через Telegram, чтобы создать игровой аккаунт.</p><div id="tgGuest"><button class="tgAction" id="tgStart">Войти через Telegram</button><a class="tgAction" id="tgOpen" href="#" target="_blank" rel="noopener" hidden>Открыть Telegram</a></div><div id="tgUser" hidden><p id="tgPlayerName"></p><button class="tgSecondary" id="tgLogout">Выйти из аккаунта</button></div><div id="tgStatus"></div></div></div>
 <script>
-const frame=document.getElementById('game'),leaders=document.getElementById('leaders'),profile=document.getElementById('profile'),buttons=[...document.querySelectorAll('.navbtn')];
-const TG_API='https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth';
-const TG_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdGpxdXNvZmp1bHp2ZmFybnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3Nzc5NTgsImV4cCI6MjExMzM1Mzk1OH0.QVD_d15eEEWUzU3Xvc1s7JYttlzfGSCX8fZsdWFuM6k';
-const TG_SESSION_KEY='cryptochain_telegram_session_v1';
-let tgPolling=false;
+const frame=document.getElementById('game'),leaders=document.getElementById('leaders'),buttons=[...document.querySelectorAll('.navbtn')];
 function setActive(tab){buttons.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
 function inside(){return frame.contentWindow}
 function closeGamePanels(){try{const d=inside().document;['#shopOverlay','#exchangeOverlay','#asicCardOverlay'].forEach(sel=>d.querySelector(sel)?.classList.remove('open'))}catch(e){}}
-function profileMessage(text){document.getElementById('profileStatus').textContent=text}
-function profileSignedIn(player){const label=player.username?'@'+player.username:(player.name||'Игрок');profileMessage('Ты вошёл как '+label+'. Аккаунт Telegram привязан к CRYPTOCHAIN.');document.getElementById('telegramLogin').style.display='none';document.getElementById('telegramLogout').style.display='block'}
-async function tgRequest(action,data={}){const r=await fetch(TG_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':TG_KEY},body:JSON.stringify({...data,action})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Ошибка подключения');return j}
-async function restoreTelegramSession(){const token=localStorage.getItem(TG_SESSION_KEY);if(!token)return;try{const r=await tgRequest('me',{token});profileSignedIn(r.player)}catch(e){localStorage.removeItem(TG_SESSION_KEY)}}
-async function startTelegramLogin(){const button=document.getElementById('telegramLogin');let popup=null;try{popup=window.open('about:blank','_blank');button.disabled=true;button.textContent='Создаём ссылку...';const start=await tgRequest('start');if(!start.bot_url)throw new Error('Не удалось получить ссылку на бота');if(popup)popup.location.href=start.bot_url;else window.location.href=start.bot_url;profileMessage('Открой Telegram и нажми START в боте. Ожидаю подтверждение входа...');if(tgPolling)return;tgPolling=true;const deadline=Date.now()+5*60*1000;while(Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,2500));const result=await tgRequest('poll',{code:start.code});if(result.ok&&result.token){localStorage.setItem(TG_SESSION_KEY,result.token);profileSignedIn(result.player);return}if(!result.pending)throw new Error(result.error||'Не удалось подтвердить вход')}throw new Error('Время входа истекло. Попробуй ещё раз.')}catch(e){if(popup&&!popup.closed)popup.close();profileMessage(e.message==='Failed to fetch'?'Нет соединения с сервером входа.':e.message)}finally{tgPolling=false;button.disabled=false;button.textContent='Войти через Telegram'}}
-document.getElementById('telegramLogin').addEventListener('click',startTelegramLogin);
-document.getElementById('telegramLogout').addEventListener('click',async()=>{const token=localStorage.getItem(TG_SESSION_KEY);localStorage.removeItem(TG_SESSION_KEY);try{if(token)await tgRequest('logout',{token})}catch(e){}document.getElementById('telegramLogout').style.display='none';document.getElementById('telegramLogin').style.display='block';profileMessage('Ты вышел из аккаунта.')});
-restoreTelegramSession();
-buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';profile.style.display=tab==='profile'?'flex':'none';frame.style.display='block';if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
+buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';frame.style.display='block';if(tab==='account'){document.getElementById('telegramModal').classList.add('open')}if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
 frame.addEventListener('load',()=>{try{const d=frame.contentDocument;const s=d.createElement('style');s.textContent='.version{display:none!important}.panel{top:10px!important;right:12px!important}nav{display:none!important}.hint{bottom:16px!important}';d.head.appendChild(s)}catch(e){}});
 </script><script src="js/telegram-auth.js?v=3"></script>
 </body></html>
