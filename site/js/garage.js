@@ -100,9 +100,7 @@ for(const x of [-5.82,5.82])box(room,.07,.055,9.7,metal,x,1.12,0);
 // Front garage opening with raised corrugated shutter and side columns.
 for(const x of [-5.35,5.35])box(room,.42,5.0,.48,wallLower,x,2.5,4.78);
 box(room,7.2,.35,.48,wallLower,0,4.88,4.78);
-const shutter=new THREE.Group();shutter.position.set(0,3.72,4.55);room.add(shutter);
-for(let y=0;y<1.15;y+=.16){box(shutter,7.0,.105,.07,garageBlue,0,y,0);box(shutter,7.0,.018,.075,metal,0,y+.055,.005)}
-for(const x of [-3.35,3.35]){beam(room,[x,4.45,4.55],[x,4.9,4.55],.055,metal)}
+// Raised garage shutter and its guide rails removed; front opening stays clear.
 // Roof trusses and industrial lighting.
 for(const x of [-5.7,5.7]){beam(room,[x,4.95,-4.8],[x,4.95,4.65],.065,metal)}
 for(const z of [-3.2,0,3.2]){box(room,5.8,.10,.24,metal,0,4.82,z);
