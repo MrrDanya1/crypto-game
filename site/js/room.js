@@ -209,13 +209,28 @@ try{gameSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch{gameSave=n
 if(!gameSave||typeof gameSave.balance!=="number"){gameSave={balance:100000,slots:Array(6).fill(null)}}
 if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
 gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
+if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
+if(!Number.isFinite(gameSave.miningRemainder))gameSave.miningRemainder=0;
 const saveGame=()=>localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));
+const miningRatePerMinute=()=>gameSave.slots.reduce((sum,id)=>sum+(Number.isInteger(id)&&ASIC_CATALOG[id]?Math.max(1,Math.round(ASIC_CATALOG[id][1]*.012)):0),0);
+function collectMiningIncome(now=Date.now()){
+ const elapsed=Math.max(0,Math.min(8*60*60*1000,now-gameSave.lastCollectAt));
+ const exact=gameSave.miningRemainder+miningRatePerMinute()*elapsed/60000;
+ const earned=Math.floor(exact);
+ gameSave.miningRemainder=exact-earned;
+ gameSave.balance+=earned;
+ gameSave.lastCollectAt=now;
+ if(earned>0)saveGame();
+ updateWallet();
+ return earned;
+}
 const slotObjects=[];
 let activeSlot=-1;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
  const installed=gameSave.slots.filter(Boolean).length;
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
+ const rate=document.querySelector("#miningRate");if(rate)rate.textContent=miningRatePerMinute().toLocaleString("ru-RU")+" CR/мин";
 }
 function createInstalledAsic(modelId){
  const g=createAsicModel(modelId);
@@ -259,9 +274,10 @@ function renderShop(){
   const title=document.createElement("b");title.textContent=item[0];
   const desc=document.createElement("p");desc.textContent=item[5];
   const price=document.createElement("strong");price.textContent=item[1].toLocaleString("ru-RU")+" CR";
+  const income=document.createElement("p");income.className="shopIncome";income.textContent="Добыча: "+Math.max(1,Math.round(item[1]*.012)).toLocaleString("ru-RU")+" CR/мин";
   const buy=document.createElement("button");buy.className="buyButton";buy.textContent=gameSave.balance>=item[1]?"КУПИТЬ И УСТАНОВИТЬ":"НЕ ХВАТАЕТ CR";buy.disabled=gameSave.balance<item[1];
   buy.onclick=()=>buyAndInstall(id);
-  card.append(icon,title,desc,price,buy);grid.append(card);
+  card.append(icon,title,desc,price,income,buy);grid.append(card);
  });
 }
 function buyAndInstall(modelId){
@@ -289,6 +305,8 @@ function cabinet(cx){
 }
 for(const x of [-3.3,0,3.3])cabinet(x);
 installSavedSlots();
+collectMiningIncome();
+setInterval(()=>collectMiningIncome(),1000);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downPoint=null;
 slotObjects.forEach((slot,index)=>{const hit=new THREE.Mesh(new THREE.BoxGeometry(2.75,.82,1.15),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.slotIndex=index;slot.add(hit);slot.userData.hitArea=hit;});
 renderer.domElement.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
