@@ -402,6 +402,7 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downPoint=
 slotObjects.forEach((slot,index)=>{const hit=new THREE.Mesh(new THREE.BoxGeometry(2.75,.82,1.15),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.slotIndex=index;slot.add(hit);slot.userData.hitArea=hit;});
 renderer.domElement.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
 renderer.domElement.addEventListener('pointerup',e=>{if(!downPoint||Math.hypot(e.clientX-downPoint.x,e.clientY-downPoint.y)>8){downPoint=null;return;}pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(slotObjects.map(s=>s.userData.hitArea),false);if(hits.length){const i=hits[0].object.userData.slotIndex;if(gameSave.slots[i]===null)openShop(i);else openAsicCard(i);}downPoint=null;});
+window.CryptoChainUI={openShop(){collectMiningIncome();updateWallet();const free=gameSave.slots.findIndex(x=>x===null);if(free<0){alert('Все места для ASIC заняты');return;}openShop(free);}};
 document.querySelector('#shopClose').onclick=closeShop;
 document.querySelector('#shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')closeShop()});
 document.querySelector('#asicCardClose').onclick=closeAsicCard;
