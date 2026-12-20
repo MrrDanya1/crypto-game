@@ -209,7 +209,8 @@ const WALLET_KEY="cryptochain_shared_wallet_v1";
 let gameSave;
 try{gameSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch{gameSave=null}
 if(!gameSave||typeof gameSave.balance!=="number"){gameSave={balance:100000,slots:Array(6).fill(null)}}
-const savedWallet=Number(localStorage.getItem(WALLET_KEY));
+const walletRaw=localStorage.getItem(WALLET_KEY);
+const savedWallet=walletRaw===null?NaN:Number(walletRaw);
 if(Number.isFinite(savedWallet)&&savedWallet>=0)gameSave.balance=savedWallet;
 else localStorage.setItem(WALLET_KEY,String(gameSave.balance));
 if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
