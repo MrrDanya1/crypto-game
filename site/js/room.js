@@ -203,7 +203,11 @@ function emptyAsic(parent,x,y,z){
 
 // Магазин ASIC и сохранение фермы в браузере.
 const ASIC_CATALOG=[["CC-ASIC X1",12000,2504518,1500853,2,"Базовый майнер с двумя вентиляторами."],["CC-ASIC Vortex",24000,2502974,4103679,4,"Четыре вентилятора для усиленного охлаждения."],["CC-ASIC Titan",42000,3357251,16753722,2,"Усиленный бронированный корпус."],["CC-ASIC Nano",17000,2440514,2221761,2,"Компактный ASIC с аккуратной передней панелью."],["CC-ASIC Hydro",68000,2505552,4761855,2,"Система с жидкостным охлаждением."],["CC-ASIC Blade",48000,3159875,10189823,3,"Тонкий серверный модуль."],["CC-ASIC Hexa",92000,2636604,4710561,6,"Шесть вентиляторов в шахматной компоновке."],["CC-ASIC Tower",75000,3160907,4377087,1,"Башенная система охлаждения."],["CC-ASIC TwinCore",125000,3421506,16739741,2,"Два независимых охлаждающих блока."],["CC-ASIC Phantom",150000,2437956,9431807,3,"Открытая конструкция с вентиляцией."],["CC-ASIC Glacier",195000,10202812,4177151,2,"Светлый корпус с жидкостным контуром."],["CC-ASIC Inferno",245000,4797229,16740667,1,"Турбинная система охлаждения."],["CC-ASIC Matrix",300000,2702645,9365084,2,"Два крупных отдельных вентилятора."],["CC-ASIC Stealth",360000,1515307,10203135,2,"Закрытый корпус с лаконичной панелью."],["CC-ASIC Quantum",450000,2700871,2224061,4,"Флагман с симметричной системой охлаждения."]];
-const ASIC_INCOME_PER_MIN=[45,90,155,65,250,180,340,280,460,550,720,900,1100,1320,1650];
+const ASIC_INCOME_PER_MIN=[0.018,0.036,0.062,0.026,0.1,0.072,0.136,0.112,0.184,0.22,0.288,0.36,0.44,0.528,0.66];
+const CRYPTO_TICKER="BTCX";
+const CRYPTO_RATE=2500;
+const CRYPTO_WALLET_KEY="cryptochain_shared_crypto_wallet_v1";
+let cryptoBalance=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||0);
 const ASIC_POWER_W=[850,1200,1450,650,2100,1600,2400,1900,2600,2800,3200,3600,3900,4100,4800];
 const SAVE_KEY="cryptochain_old_shed_v1";
 const WALLET_KEY="cryptochain_shared_wallet_v1";
@@ -217,15 +221,15 @@ else localStorage.setItem(WALLET_KEY,String(gameSave.balance));
 if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
 gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
-if(!Number.isFinite(gameSave.miningRemainder))gameSave.miningRemainder=0;
-const saveGame=()=>{localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
+if(!Number.isFinite(gameSave.cryptoRemainder))gameSave.cryptoRemainder=0;
+const saveGame=()=>{gameSave.cryptoBalance=cryptoBalance;localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));localStorage.setItem(CRYPTO_WALLET_KEY,String(cryptoBalance));};
 const miningRatePerMinute=()=>gameSave.slots.reduce((sum,id)=>sum+(Number.isInteger(id)&&ASIC_CATALOG[id]?ASIC_INCOME_PER_MIN[id]:0),0);
 function collectMiningIncome(now=Date.now()){
  const elapsed=Math.max(0,Math.min(8*60*60*1000,now-gameSave.lastCollectAt));
- const exact=gameSave.miningRemainder+miningRatePerMinute()*elapsed/60000;
- const earned=Math.floor(exact);
- gameSave.miningRemainder=exact-earned;
- gameSave.balance+=earned;
+ const exact=gameSave.cryptoRemainder+miningRatePerMinute()*elapsed/60000;
+ const earned=Math.floor(exact*1000000)/1000000;
+ gameSave.cryptoRemainder=exact-earned;
+ cryptoBalance+=earned;
  gameSave.lastCollectAt=now;
  if(earned>0)saveGame();
  updateWallet();
@@ -236,9 +240,11 @@ let activeSlot=-1,selectedAsicSlot=-1,saleConfirmTimer=null,saleConfirmUntil=0;
 let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
+ const coin=document.querySelector("#cryptoBalance");if(coin)coin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
  const installed=gameSave.slots.filter(Boolean).length;
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
- const rate=document.querySelector("#miningRate");if(rate)rate.textContent=miningRatePerMinute().toLocaleString("ru-RU")+" CR/мин";
+ const rate=document.querySelector("#miningRate");if(rate)rate.textContent=miningRatePerMinute().toFixed(4)+" "+CRYPTO_TICKER+"/мин";
+ const exchangeRate=document.querySelector("#exchangeRate");if(exchangeRate)exchangeRate.textContent=CRYPTO_RATE.toLocaleString("ru-RU")+" CR за 1 "+CRYPTO_TICKER;
 }
 function createInstalledAsic(modelId){
  const g=createAsicModel(modelId);
@@ -314,7 +320,7 @@ function openAsicCard(slotIndex){
  const item=ASIC_CATALOG[id],salePrice=Math.floor(item[1]*.7);
  document.querySelector("#asicCardName").textContent=item[0];
  document.querySelector("#asicCardDescription").textContent=item[5];
- document.querySelector("#asicCardIncome").textContent=ASIC_INCOME_PER_MIN[id].toLocaleString("ru-RU")+" CR/мин";
+ document.querySelector("#asicCardIncome").textContent=ASIC_INCOME_PER_MIN[id].toFixed(4)+" "+CRYPTO_TICKER+"/мин";
  document.querySelector("#asicCardPower").textContent=ASIC_POWER_W[id].toLocaleString("ru-RU")+" Вт";
  document.querySelector("#asicCardPrice").textContent=item[1].toLocaleString("ru-RU")+" CR";
  document.querySelector("#sellAsicButton").textContent="ПРОДАТЬ ЗА "+salePrice.toLocaleString("ru-RU")+" CR";
@@ -347,6 +353,9 @@ function requestSellAsic(){
   button.textContent="ВЫ УВЕРЕНЫ? "+remaining;
  },1000);
 }
+function openExchange(){collectMiningIncome();updateWallet();document.querySelector("#exchangeOverlay").classList.add("open");}
+function closeExchange(){document.querySelector("#exchangeOverlay").classList.remove("open");}
+function sellCrypto(amount){collectMiningIncome();const qty=amount==="all"?cryptoBalance:Math.min(cryptoBalance,Math.max(0,Number(amount)||0));if(qty<=0)return;const earned=Math.floor(qty*CRYPTO_RATE*100)/100;cryptoBalance-=qty;gameSave.balance+=earned;saveGame();updateWallet();const msg=document.querySelector("#exchangeMessage");if(msg)msg.textContent="Продано "+qty.toFixed(6)+" "+CRYPTO_TICKER+" · получено "+earned.toLocaleString("ru-RU")+" CR";}
 function renderShop(){
  const grid=document.querySelector("#shopGrid");grid.innerHTML="";
  ASIC_CATALOG.forEach((item,id)=>{
@@ -355,7 +364,7 @@ function renderShop(){
   const title=document.createElement("b");title.textContent=item[0];
   const desc=document.createElement("p");desc.textContent=item[5];
   const price=document.createElement("strong");price.textContent=item[1].toLocaleString("ru-RU")+" CR";
-  const income=document.createElement("p");income.className="shopIncome";income.textContent="Добыча: "+Math.max(1,Math.round(item[1]*.012)).toLocaleString("ru-RU")+" CR/мин";
+  const income=document.createElement("p");income.className="shopIncome";income.textContent="Добыча: "+ASIC_INCOME_PER_MIN[id].toFixed(4)+" "+CRYPTO_TICKER+"/мин";
   const buy=document.createElement("button");buy.className="buyButton";buy.textContent=gameSave.balance>=item[1]?"КУПИТЬ И УСТАНОВИТЬ":"НЕ ХВАТАЕТ CR";buy.disabled=gameSave.balance<item[1];
   buy.onclick=()=>buyAndInstall(id);
   card.append(icon,title,desc,price,income,buy);grid.append(card);
@@ -396,6 +405,10 @@ document.querySelector('#shopClose').onclick=closeShop;
 document.querySelector('#shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')closeShop()});
 document.querySelector('#asicCardClose').onclick=closeAsicCard;
 document.querySelector('#sellAsicButton').onclick=requestSellAsic;
+document.querySelector('#exchangeButton').onclick=openExchange;
+document.querySelector('#exchangeClose').onclick=closeExchange;
+document.querySelector('#sellAllCrypto').onclick=()=>sellCrypto('all');
+document.querySelector('#sellOneCrypto').onclick=()=>sellCrypto(1);
 document.querySelector('#asicCardOverlay').addEventListener('click',e=>{if(e.target.id==='asicCardOverlay')closeAsicCard()});
 const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,2,0);controls.minDistance=4.5;controls.maxDistance=30;controls.minPolarAngle=.7;controls.maxPolarAngle=1.35;controls.minAzimuthAngle=-.12;controls.maxAzimuthAngle=1.35;
 const buttons=[...document.querySelectorAll('button')];function active(id){buttons.forEach(b=>b.classList.toggle('active',b.id===id))}
