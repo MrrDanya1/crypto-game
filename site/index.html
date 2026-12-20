@@ -47,7 +47,7 @@
 <script>
 const frame=document.getElementById('game'),leaders=document.getElementById('leaders'),profile=document.getElementById('profile'),buttons=[...document.querySelectorAll('.navbtn')];
 const TG_API='https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth';
-const TG_KEY='sb_publishable__we-RrcCUuiDn6NTjR1uFg_VvYBmKTc';
+const TG_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdGpxdXNvZmp1bHp2ZmFybnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3Nzc5NTgsImV4cCI6MjExMzM1Mzk1OH0.QVD_d15eEEWUzU3Xvc1s7JYttlzfGSCX8fZsdWFuM6k';
 const TG_SESSION_KEY='cryptochain_telegram_session_v1';
 let tgPolling=false;
 function setActive(tab){buttons.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
