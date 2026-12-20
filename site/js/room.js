@@ -83,22 +83,9 @@ box(room,10.8,.3,8.6,mat(0x292a22,0,.98),0,-.3,0);
 for(let z=-4;z<=4;z+=.52)box(room,10.4,.12,.48,floorMat,0,-.08,z);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x252820,0,.98));ground.rotation.x=-Math.PI/2;ground.position.y=-.48;ground.receiveShadow=true;scene.add(ground);
 
-// Пиксельная травяная текстура, подготовленная из изображения пользователя.
+// Пиксельная травяная текстура из изображения пользователя.
 const meadowImage=new Image();
-meadowImage.onload=()=>{
- const meadowTex=new THREE.Texture(meadowImage);
- meadowTex.colorSpace=THREE.SRGBColorSpace;
- meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;
- meadowTex.repeat.set(8,8);
- meadowTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
- meadowTex.magFilter=THREE.NearestFilter;
- meadowTex.minFilter=THREE.NearestMipmapLinearFilter;
- meadowTex.generateMipmaps=true;
- meadowTex.needsUpdate=true;
- ground.material.map=meadowTex;
- ground.material.color.setHex(0xffffff);
- ground.material.needsUpdate=true;
-};
+meadowImage.onload=()=>{const meadowTex=new THREE.Texture(meadowImage);meadowTex.colorSpace=THREE.SRGBColorSpace;meadowTex.wrapS=meadowTex.wrapT=THREE.RepeatWrapping;meadowTex.repeat.set(8,8);meadowTex.anisotropy=renderer.capabilities.getMaxAnisotropy();meadowTex.magFilter=THREE.NearestFilter;meadowTex.minFilter=THREE.NearestMipmapLinearFilter;meadowTex.generateMipmaps=true;meadowTex.needsUpdate=true;ground.material.map=meadowTex;ground.material.color.setHex(0xffffff);ground.material.needsUpdate=true;};
 meadowImage.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwQ/...";
 const natureRand=seeded(9017);
 const natureBark=mat(0x65452d),barkCanvas=document.createElement("canvas");barkCanvas.width=256;barkCanvas.height=512;
