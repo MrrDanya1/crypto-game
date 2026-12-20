@@ -32,7 +32,6 @@
     } catch(e){stopPoll();status(e.message);$("tgOpen").hidden=true;}
   }
   document.querySelector('[data-tab="account"]')?.addEventListener("click",async()=>{modal.classList.add("open");status("");await refresh();});
-  $("tgClose").addEventListener("click",()=>modal.classList.remove("open"));
   modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open");});
   $("tgStart").addEventListener("click",async()=>{
     $("tgStart").disabled=true;status("Создаю ссылку для входа…");
