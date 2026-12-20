@@ -205,14 +205,18 @@ function emptyAsic(parent,x,y,z){
 const ASIC_CATALOG=[["CC-ASIC X1",4500,2504518,1500853,2,"Базовый майнер с двумя вентиляторами."],["CC-ASIC Vortex",6200,2502974,4103679,4,"Четыре вентилятора для усиленного охлаждения."],["CC-ASIC Titan",8500,3357251,16753722,2,"Усиленный бронированный корпус."],["CC-ASIC Nano",5200,2440514,2221761,2,"Компактный ASIC с аккуратной передней панелью."],["CC-ASIC Hydro",12500,2505552,4761855,2,"Система с жидкостным охлаждением."],["CC-ASIC Blade",9800,3159875,10189823,3,"Тонкий серверный модуль."],["CC-ASIC Hexa",14500,2636604,4710561,6,"Шесть вентиляторов в шахматной компоновке."],["CC-ASIC Tower",11000,3160907,4377087,1,"Башенная система охлаждения."],["CC-ASIC TwinCore",16500,3421506,16739741,2,"Два независимых охлаждающих блока."],["CC-ASIC Phantom",18500,2437956,9431807,3,"Открытая конструкция с вентиляцией."],["CC-ASIC Glacier",22000,10202812,4177151,2,"Светлый корпус с жидкостным контуром."],["CC-ASIC Inferno",26000,4797229,16740667,1,"Турбинная система охлаждения."],["CC-ASIC Matrix",30000,2702645,9365084,2,"Два крупных отдельных вентилятора."],["CC-ASIC Stealth",34000,1515307,10203135,2,"Закрытый корпус с лаконичной панелью."],["CC-ASIC Quantum",42000,2700871,2224061,4,"Флагман с симметричной системой охлаждения."]];
 const ASIC_POWER_W=[850,1200,1450,650,2100,1600,2400,1900,2600,2800,3200,3600,3900,4100,4800];
 const SAVE_KEY="cryptochain_old_shed_v1";
+const WALLET_KEY="cryptochain_shared_wallet_v1";
 let gameSave;
 try{gameSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch{gameSave=null}
 if(!gameSave||typeof gameSave.balance!=="number"){gameSave={balance:100000,slots:Array(6).fill(null)}}
+const savedWallet=Number(localStorage.getItem(WALLET_KEY));
+if(Number.isFinite(savedWallet)&&savedWallet>=0)gameSave.balance=savedWallet;
+else localStorage.setItem(WALLET_KEY,String(gameSave.balance));
 if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
 gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.miningRemainder))gameSave.miningRemainder=0;
-const saveGame=()=>localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));
+const saveGame=()=>{localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
 const miningRatePerMinute=()=>gameSave.slots.reduce((sum,id)=>sum+(Number.isInteger(id)&&ASIC_CATALOG[id]?Math.max(1,Math.round(ASIC_CATALOG[id][1]*.012)):0),0);
 function collectMiningIncome(now=Date.now()){
  const elapsed=Math.max(0,Math.min(8*60*60*1000,now-gameSave.lastCollectAt));
