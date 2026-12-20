@@ -94,7 +94,7 @@ box(room,12,.24,10,roofMat,0,5.12,0);
 // Dark lower wall protection and horizontal metal trims.
 box(room,11.8,1.05,.035,wallLower,0,.55,-4.91);
 box(room,.035,1.05,9.8,wallLower,-5.81,.55,0);
-box(room,.035,1.05,9.8,wallLower,5.81,.55,0);
+// Правая защитная накладка также удалена вместе со стеной.
 for(const y of [1.12,3.35])box(room,11.75,.055,.07,metal,0,y,-4.82);
 for(const x of [-5.82,5.82])box(room,.07,.055,9.7,metal,x,1.12,0);
 // Front garage opening with raised corrugated shutter and side columns.
