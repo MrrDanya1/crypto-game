@@ -241,6 +241,7 @@ let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
  const coin=document.querySelector("#cryptoBalance");if(coin)coin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
+ const exchangeCoin=document.querySelector("#exchangeCoinAmount");if(exchangeCoin)exchangeCoin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
  const installed=gameSave.slots.filter(Boolean).length;
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
  const rate=document.querySelector("#miningRate");if(rate)rate.textContent=miningRatePerMinute().toFixed(4)+" "+CRYPTO_TICKER+"/мин";
