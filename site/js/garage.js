@@ -85,11 +85,12 @@ const wallPaint=mat(0x85877f,0,.88),wallLower=mat(0x424b4c,.35,.72),ceiling=mat(
 const garageBlue=mat(0x31566a,.55,.55),yellow=mat(0xd0a33d,.25,.6),worktop=mat(0x594a3a,.25,.75);
 box(room,12,.28,10,concrete,0,-.22,0);
 const wallH=5.1;
+const roofMat=mat(0x343b3c,.45,.72);roofMat.transparent=true;roofMat.opacity=.35;roofMat.depthWrite=false;
 // Back and side walls; front stays open for a clear view into the garage.
 box(room,12,wallH,.24,wallPaint,0,wallH/2,-5.05);
 box(room,.24,wallH,10,wallPaint,-5.95,wallH/2,0);
-box(room,.24,wallH,10,wallPaint,5.95,wallH/2,0);
-box(room,12,.24,10,ceiling,0,5.12,0);
+// Правая стена убрана для открытого обзора локации.
+box(room,12,.24,10,roofMat,0,5.12,0);
 // Dark lower wall protection and horizontal metal trims.
 box(room,11.8,1.05,.035,wallLower,0,.55,-4.91);
 box(room,.035,1.05,9.8,wallLower,-5.81,.55,0);
@@ -168,16 +169,28 @@ function emptyAsic(parent,x,y,z){
 const ASIC_CATALOG=[["CC-ASIC X1",4500,2504518,1500853,2,"Базовый майнер с двумя вентиляторами."],["CC-ASIC Vortex",6200,2502974,4103679,4,"Четыре вентилятора для усиленного охлаждения."],["CC-ASIC Titan",8500,3357251,16753722,2,"Усиленный бронированный корпус."],["CC-ASIC Nano",5200,2440514,2221761,2,"Компактный ASIC с аккуратной передней панелью."],["CC-ASIC Hydro",12500,2505552,4761855,2,"Система с жидкостным охлаждением."],["CC-ASIC Blade",9800,3159875,10189823,3,"Тонкий серверный модуль."],["CC-ASIC Hexa",14500,2636604,4710561,6,"Шесть вентиляторов в шахматной компоновке."],["CC-ASIC Tower",11000,3160907,4377087,1,"Башенная система охлаждения."],["CC-ASIC TwinCore",16500,3421506,16739741,2,"Два независимых охлаждающих блока."],["CC-ASIC Phantom",18500,2437956,9431807,3,"Открытая конструкция с вентиляцией."],["CC-ASIC Glacier",22000,10202812,4177151,2,"Светлый корпус с жидкостным контуром."],["CC-ASIC Inferno",26000,4797229,16740667,1,"Турбинная система охлаждения."],["CC-ASIC Matrix",30000,2702645,9365084,2,"Два крупных отдельных вентилятора."],["CC-ASIC Stealth",34000,1515307,10203135,2,"Закрытый корпус с лаконичной панелью."],["CC-ASIC Quantum",42000,2700871,2224061,4,"Флагман с симметричной системой охлаждения."]];
 const ASIC_POWER_W=[850,1200,1450,650,2100,1600,2400,1900,2600,2800,3200,3600,3900,4100,4800];
 const SAVE_KEY="cryptochain_grandpa_garage_v1";
+const OLD_SHED_KEY="cryptochain_old_shed_v1";
 const WALLET_KEY="cryptochain_shared_wallet_v1";
 let gameSave;
 try{gameSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch{gameSave=null}
-if(!gameSave||typeof gameSave.balance!=="number"){gameSave={balance:100000,slots:Array(6).fill(null)}}
+if(!gameSave||typeof gameSave.balance!=="number"){
+ let previous=null;try{previous=JSON.parse(localStorage.getItem(OLD_SHED_KEY)||"null")}catch{}
+ const carried=Array.isArray(previous?.slots)?previous.slots.slice(0,6):[];
+ gameSave={balance:100000,slots:[...carried,...Array(12-carried.length).fill(null)]};
+}
 const walletRaw=localStorage.getItem(WALLET_KEY);
 const savedWallet=walletRaw===null?NaN:Number(walletRaw);
 if(Number.isFinite(savedWallet)&&savedWallet>=0)gameSave.balance=savedWallet;
 else localStorage.setItem(WALLET_KEY,String(gameSave.balance));
-if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
-gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
+if(!Array.isArray(gameSave.slots))gameSave.slots=Array(12).fill(null);
+if(gameSave.slots.length<12){
+ let previous=null;try{previous=JSON.parse(localStorage.getItem(OLD_SHED_KEY)||"null")}catch{}
+ const oldSlots=Array.isArray(previous?.slots)?previous.slots:[];
+ const existing=gameSave.slots.slice();
+ for(let i=0;i<Math.min(6,oldSlots.length);i++)if(existing[i]==null)existing[i]=oldSlots[i];
+ gameSave.slots=existing;
+}
+gameSave.slots=Array.from({length:12},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.miningRemainder))gameSave.miningRemainder=0;
 const saveGame=()=>{localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
@@ -332,21 +345,27 @@ function buyAndInstall(modelId){
  saveGame();updateWallet();closeShop();
 }
 
-function cabinet(cx){
- const g=new THREE.Group();g.position.set(cx,0,-.25);room.add(g);
- const w=3.0,d=1.5,h=3.0;
- // Metal frame and two separate shelves for two miners.
- for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])box(g,.09,h,.09,metal,x,h/2,z);
- for(const y of [.12,1.48,2.78])box(g,w,.1,d,wood2,0,y,0);
- for(const y of [.78,2.02]){
-  box(g,w-.16,.055,.12,metal,0,y-.31,d/2-.08);
-  const slot=new THREE.Group();slot.position.set(0,y,0);g.add(slot);slotObjects.push(slot);slot.userData.emptyGraphic=emptyAsic(slot,0,0,0);
+function buildRack(){
+ const g=new THREE.Group();g.position.set(0,0,-1.25);room.add(g);
+ const w=10.2,d=1.55,h=4.35;
+ // Four continuous steel shelves, each with three individually clickable ASIC positions.
+ for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])box(g,.11,h,.11,metal,x,h/2,z);
+ for(const x of [-w/2,-1.7,1.7,w/2])box(g,.075,h,.075,metal,x,h/2,0);
+ const levels=[.68,1.72,2.76,3.8];
+ for(const y of levels){
+  box(g,w,.12,d,metal,0,y,0);
+  box(g,w-.18,.045,.08,garageBlue,0,y-.1,d/2-.08);
+  for(const x of [-3.15,0,3.15]){
+   const slot=new THREE.Group();slot.position.set(x,y+.34,d*.12);g.add(slot);
+   slotObjects.push(slot);slot.userData.emptyGraphic=emptyAsic(slot,0,0,0);
+  }
+  for(const x of [-w/2,w/2])box(g,.09,.16,d-.08,rust,x,y+.08,0);
  }
- // Rear crossbars and side braces make each unit read as an independent cabinet.
- for(const y of [.18,1.48,2.72])box(g,w-.12,.07,.07,rust,0,y,-d/2+.06);
- for(const x of [-w/2,w/2])for(const y of [.8,2.02])box(g,.07,.07,d-.12,rust,x,y,0);
+ // Rear cross braces and feet.
+ for(const y of [.18,2.2,4.25])box(g,w-.12,.065,.065,rust,0,y,-d/2+.06);
+ for(const x of [-4.7,4.7])box(g,.16,.18,.16,black,x,.09,0);
 }
-for(const x of [-3.3,0,3.3])cabinet(x);
+buildRack();
 installSavedSlots();
 collectMiningIncome();
 setInterval(()=>collectMiningIncome(),1000);
