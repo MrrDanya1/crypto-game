@@ -204,9 +204,24 @@
   -webkit-backdrop-filter:blur(42px) saturate(220%)!important;
   backdrop-filter:blur(42px) saturate(220%)!important;
 }
+
+#leaders{padding:22px 14px 100px!important}
+#leaders .leaderBox{max-width:560px;margin:3vh auto;padding:20px 16px!important}
+.leaderHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.leaderHead h2{font-size:23px;margin:0 0 5px}
+.leaderHead p{margin:0 0 17px}
+#leadersRefresh{flex:0 0 42px;width:42px;height:42px;border:1px solid #ffffff44;border-radius:14px;background:#ffffff16;color:#fff;font-size:23px}
+#leadersStatus{padding:12px 4px;color:#a8c0b9;font-size:13px}
+.leaderRow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 10px;margin-top:7px;border:1px solid rgba(255,255,255,.13);border-radius:15px;background:rgba(255,255,255,.065)}
+.leaderRank{font-size:17px;font-weight:900;color:#9eb8b0;text-align:center}
+.leaderName{min-width:0;font-size:13px;font-weight:800;color:#f0faf6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderUser{font-size:11px;color:#9aafa8;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leaderAmount{text-align:right;font-size:12px;font-weight:900;color:#78edbd;white-space:nowrap}
+.leaderAmount small{display:block;color:#9eb6ad;font-size:9px;font-weight:700;margin-top:3px}
+.leadersFoot{margin-top:16px;color:#90a69e;font-size:11px;line-height:1.5;text-align:center}
 </style></head><body>
 <iframe id="game" src="room.html" title="Старый сарай"></iframe>
-<section id="leaders"><div class="leaderBox"><h2>ЛИДЕРЫ</h2><p>Таблица лидеров пока готовится. Здесь появится рейтинг игроков по стоимости фермы, добыче и накопленной криптовалюте.</p></div></section>
+<section id="leaders"><div class="leaderBox"><div class="leaderHead"><div><h2>♛ ЛИДЕРЫ</h2><p>Рейтинг игроков по всей добытой криптовалюте BTCX.</p></div><button id="leadersRefresh" type="button">↻</button></div><div id="leadersStatus">Загружаю рейтинг…</div><div id="leadersList"></div><div class="leadersFoot">Учитывается вся добыча, даже уже проданная на бирже.</div></div></section>
 
 <nav class="bottom">
 <button class="navbtn active" data-tab="menu"><span class="ico">⌂</span>МЕНЮ</button>
@@ -220,8 +235,37 @@
 const frame=document.getElementById('game'),leaders=document.getElementById('leaders'),buttons=[...document.querySelectorAll('.navbtn')];
 function setActive(tab){buttons.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
 function inside(){return frame.contentWindow}
+const LEADERBOARD_API="https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
+let leaderboardBusy=false;
+function renderLeaders(players){
+ const list=document.getElementById('leadersList');list.replaceChildren();
+ if(!players.length){document.getElementById('leadersStatus').textContent='Пока нет игроков с добычей. Зайди в игру и начни майнинг.';return;}
+ document.getElementById('leadersStatus').textContent='ТОП '+players.length+' · обновляется по запросу';
+ players.forEach(p=>{
+  const row=document.createElement('div');row.className='leaderRow';
+  const rank=document.createElement('div');rank.className='leaderRank';rank.textContent=p.rank<=3?['🥇','🥈','🥉'][p.rank-1]:'#'+p.rank;
+  const who=document.createElement('div');
+  const name=document.createElement('div');name.className='leaderName';name.textContent=p.name||'Игрок';
+  const user=document.createElement('div');user.className='leaderUser';user.textContent=p.username?'@'+p.username:'Участник CRYPTOCHAIN';
+  who.append(name,user);
+  const amount=document.createElement('div');amount.className='leaderAmount';amount.textContent=Number(p.total_mined||0).toFixed(6)+' BTCX';
+  const label=document.createElement('small');label.textContent='ВСЕГО ДОБЫТО';amount.append(label);
+  row.append(rank,who,amount);list.append(row);
+ });
+}
+async function loadLeaders(){
+ if(leaderboardBusy)return;leaderboardBusy=true;
+ const status=document.getElementById('leadersStatus');status.textContent='Обновляю рейтинг…';
+ try{
+  const response=await fetch(LEADERBOARD_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'leaderboard'})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Не удалось загрузить рейтинг');
+  renderLeaders(result.players||[]);
+ }catch(e){status.textContent='Ошибка загрузки рейтинга: '+e.message;}
+ finally{leaderboardBusy=false;}
+}
+document.getElementById('leadersRefresh').addEventListener('click',loadLeaders);
 function closeGamePanels(){try{const d=inside().document;['#shopOverlay','#exchangeOverlay','#asicCardOverlay'].forEach(sel=>d.querySelector(sel)?.classList.remove('open'))}catch(e){}}
-buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';frame.style.display='block';document.getElementById('telegramModal').classList.toggle('open',tab==='account');if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
+buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';frame.style.display='block';document.getElementById('telegramModal').classList.toggle('open',tab==='account');if(tab==='leaders')loadLeaders();if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
 frame.addEventListener('load',()=>{try{
  const d=frame.contentDocument;
  const s=d.createElement('style');
