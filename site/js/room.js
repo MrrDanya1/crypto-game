@@ -222,7 +222,21 @@ if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
 gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.cryptoRemainder))gameSave.cryptoRemainder=0;
+if(!Number.isFinite(gameSave.totalMinedCrypto))gameSave.totalMinedCrypto=cryptoBalance;
 const saveGame=()=>{gameSave.cryptoBalance=cryptoBalance;localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));localStorage.setItem(CRYPTO_WALLET_KEY,String(cryptoBalance));};
+const LEADERBOARD_API="https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
+const LEADERBOARD_SESSION_KEY="cryptochain_telegram_session_v1";
+let leaderboardSyncBusy=false;
+async function syncLeaderboard(){
+ const token=localStorage.getItem(LEADERBOARD_SESSION_KEY);
+ if(!token||leaderboardSyncBusy)return;
+ leaderboardSyncBusy=true;
+ try{
+  const response=await fetch(LEADERBOARD_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"leaderboard_sync",token,total_mined:gameSave.totalMinedCrypto})});
+  const result=await response.json();
+  if(response.ok&&Number.isFinite(Number(result.total_mined))){gameSave.totalMinedCrypto=Math.max(gameSave.totalMinedCrypto,Number(result.total_mined));saveGame();}
+ }catch(e){console.warn("Leaderboard sync:",e)}finally{leaderboardSyncBusy=false;}
+}
 const miningRatePerMinute=()=>gameSave.slots.reduce((sum,id)=>sum+(Number.isInteger(id)&&ASIC_CATALOG[id]?ASIC_INCOME_PER_MIN[id]:0),0);
 function collectMiningIncome(now=Date.now()){
  const elapsed=Math.max(0,Math.min(8*60*60*1000,now-gameSave.lastCollectAt));
@@ -230,6 +244,7 @@ function collectMiningIncome(now=Date.now()){
  const earned=Math.floor(exact*1000000)/1000000;
  gameSave.cryptoRemainder=exact-earned;
  cryptoBalance+=earned;
+ gameSave.totalMinedCrypto+=earned;
  gameSave.lastCollectAt=now;
  if(earned>0)saveGame();
  updateWallet();
@@ -400,6 +415,8 @@ for(const x of [-3.3,0,3.3])cabinet(x);
 installSavedSlots();
 collectMiningIncome();
 setInterval(()=>collectMiningIncome(),1000);
+setInterval(()=>syncLeaderboard(),15000);
+syncLeaderboard();
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downPoint=null;
 slotObjects.forEach((slot,index)=>{const hit=new THREE.Mesh(new THREE.BoxGeometry(2.75,.82,1.15),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.slotIndex=index;slot.add(hit);slot.userData.hitArea=hit;});
 renderer.domElement.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
