@@ -207,7 +207,12 @@ const ASIC_INCOME_PER_MIN=[0.018,0.036,0.062,0.026,0.1,0.072,0.136,0.112,0.184,0
 const CRYPTO_TICKER="BTCX";
 const CRYPTO_RATE=2500;
 const CRYPTO_WALLET_KEY="cryptochain_shared_crypto_wallet_v1";
-let cryptoBalance=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||0);
+const CRYPTO_PENDING_KEY="cryptochain_pending_crypto_credits_v1";
+let cryptoBalance=0,cryptoWalletReady=false,cryptoWalletLoading=false,cryptoCreditBusy=false;
+let pendingCryptoCredits=[];
+try{const saved=JSON.parse(localStorage.getItem(CRYPTO_PENDING_KEY)||"[]");if(Array.isArray(saved))pendingCryptoCredits=saved.filter(x=>x&&typeof x.id==="string"&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0)}catch{}
+const persistPendingCrypto=()=>localStorage.setItem(CRYPTO_PENDING_KEY,JSON.stringify(pendingCryptoCredits));
+const makeCryptoEventId=()=>globalThis.crypto?.randomUUID?.()||("cc-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));
 const ASIC_POWER_W=[850,1200,1450,650,2100,1600,2400,1900,2600,2800,3200,3600,3900,4100,4800];
 const SAVE_KEY="cryptochain_old_shed_v1";
 const WALLET_KEY="cryptochain_shared_wallet_v1";
@@ -223,9 +228,48 @@ gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.cryptoRemainder))gameSave.cryptoRemainder=0;
 if(!Number.isFinite(gameSave.totalMinedCrypto))gameSave.totalMinedCrypto=cryptoBalance;
-const saveGame=()=>{gameSave.cryptoBalance=cryptoBalance;localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));localStorage.setItem(CRYPTO_WALLET_KEY,String(cryptoBalance));};
+const saveGame=()=>{localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
 const LEADERBOARD_API="https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
 const LEADERBOARD_SESSION_KEY="cryptochain_telegram_session_v1";
+async function cryptoApi(action,extra={}){
+ const token=localStorage.getItem(LEADERBOARD_SESSION_KEY);
+ if(!token)throw new Error("Войди через Telegram, чтобы использовать серверный BTCX-кошелёк.");
+ const response=await fetch(LEADERBOARD_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,token,...extra})});
+ const data=await response.json();
+ if(!response.ok||!data.ok)throw new Error(data.error||"Не удалось связаться с серверным кошельком.");
+ return data;
+}
+async function loadCryptoWallet(){
+ if(cryptoWalletLoading||cryptoWalletReady)return;
+ if(!localStorage.getItem(LEADERBOARD_SESSION_KEY))return;
+ cryptoWalletLoading=true;
+ try{
+  const legacy=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||0);
+  const data=await cryptoApi("crypto_wallet_init",{initial_balance:legacy});
+  cryptoBalance=Number(data.crypto_balance)||0;cryptoWalletReady=true;
+  localStorage.removeItem(CRYPTO_WALLET_KEY);
+  updateWallet();await flushCryptoCredits();
+ }catch(e){console.warn("BTCX wallet:",e);const el=document.querySelector("#cryptoWalletStatus");if(el)el.textContent=e.message}
+ finally{cryptoWalletLoading=false}
+}
+async function flushCryptoCredits(){
+ if(cryptoCreditBusy||!cryptoWalletReady||!pendingCryptoCredits.length)return;
+ cryptoCreditBusy=true;
+ try{
+  while(pendingCryptoCredits.length){
+   const event=pendingCryptoCredits[0];
+   const data=await cryptoApi("crypto_wallet_credit",{event_id:event.id,amount:Number(event.amount)});
+   cryptoBalance=Number(data.crypto_balance)||0;
+   pendingCryptoCredits.shift();persistPendingCrypto();updateWallet();
+  }
+ }catch(e){console.warn("BTCX credit sync:",e);const el=document.querySelector("#cryptoWalletStatus");if(el)el.textContent="Ожидает синхронизации с сервером"}
+ finally{cryptoCreditBusy=false}
+}
+function queueCryptoCredit(amount){
+ if(!(amount>0))return;
+ pendingCryptoCredits.push({id:makeCryptoEventId(),amount:Number(amount.toFixed(6))});
+ persistPendingCrypto();flushCryptoCredits();updateWallet();
+}
 let leaderboardSyncBusy=false;
 async function syncLeaderboard(){
  const token=localStorage.getItem(LEADERBOARD_SESSION_KEY);
@@ -243,7 +287,7 @@ function collectMiningIncome(now=Date.now()){
  const exact=gameSave.cryptoRemainder+miningRatePerMinute()*elapsed/60000;
  const earned=Math.floor(exact*1000000)/1000000;
  gameSave.cryptoRemainder=exact-earned;
- cryptoBalance+=earned;
+ if(earned>0)queueCryptoCredit(earned);
  gameSave.totalMinedCrypto+=earned;
  gameSave.lastCollectAt=now;
  if(earned>0)saveGame();
@@ -255,7 +299,8 @@ let activeSlot=-1,selectedAsicSlot=-1,saleConfirmTimer=null,saleConfirmUntil=0;
 let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
- const coin=document.querySelector("#cryptoBalance");if(coin)coin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
+ const coin=document.querySelector("#cryptoBalance");if(coin)coin.textContent=(cryptoBalance+(pendingCryptoCredits.reduce((s,x)=>s+Number(x.amount||0),0))).toFixed(6)+" "+CRYPTO_TICKER;
+ const walletStatus=document.querySelector("#cryptoWalletStatus");if(walletStatus)walletStatus.textContent=!cryptoWalletReady?"СЕРВЕРНЫЙ КОШЕЛЁК":pendingCryptoCredits.length?"СИНХРОНИЗАЦИЯ…":"SUPABASE · ОНЛАЙН";
  const exchangeCoin=document.querySelector("#exchangeCoinAmount");if(exchangeCoin)exchangeCoin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
  const installed=gameSave.slots.filter(Boolean).length;
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
@@ -373,7 +418,20 @@ function requestSellAsic(){
 }
 function openExchange(){closeShop();closeAsicCard();collectMiningIncome();updateWallet();document.querySelector("#exchangeOverlay").classList.add("open");}
 function closeExchange(){document.querySelector("#exchangeOverlay").classList.remove("open");}
-function sellCrypto(amount){collectMiningIncome();const qty=amount==="all"?cryptoBalance:Math.min(cryptoBalance,Math.max(0,Number(amount)||0));if(qty<=0)return;const earned=Math.floor(qty*CRYPTO_RATE*100)/100;cryptoBalance-=qty;gameSave.balance+=earned;saveGame();updateWallet();const msg=document.querySelector("#exchangeMessage");if(msg)msg.textContent="Продано "+qty.toFixed(6)+" "+CRYPTO_TICKER+" · получено "+earned.toLocaleString("ru-RU")+" CR";}
+async function sellCrypto(amount){
+ collectMiningIncome();await flushCryptoCredits();
+ const msg=document.querySelector("#exchangeMessage");
+ try{
+  if(!cryptoWalletReady)await loadCryptoWallet();
+  if(!cryptoWalletReady)throw new Error("Сначала войди через Telegram.");
+  const qty=amount==="all"?cryptoBalance:Math.min(cryptoBalance,Math.max(0,Number(amount)||0));
+  if(qty<=0){if(msg)msg.textContent="На серверном кошельке пока нет BTCX.";return}
+  const data=await cryptoApi("crypto_wallet_sell",{amount:Number(qty.toFixed(6))});
+  const earned=Number(data.credited_cr)||0;cryptoBalance=Number(data.crypto_balance)||0;
+  gameSave.balance+=earned;saveGame();updateWallet();
+  if(msg)msg.textContent="Продано "+qty.toFixed(6)+" "+CRYPTO_TICKER+" · получено "+earned.toLocaleString("ru-RU")+" CR";
+ }catch(e){if(msg)msg.textContent=e.message;console.warn("BTCX sale:",e)}
+}
 function renderShop(){
  const grid=document.querySelector("#shopGrid");grid.innerHTML="";
  ASIC_CATALOG.forEach((item,id)=>{
@@ -443,7 +501,8 @@ installSavedSlots();
 collectMiningIncome();
 setInterval(()=>collectMiningIncome(),1000);
 setInterval(()=>syncLeaderboard(),15000);
-syncLeaderboard();
+syncLeaderboard();loadCryptoWallet();
+setInterval(()=>{if(!cryptoWalletReady)loadCryptoWallet();else flushCryptoCredits();},7000);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let downPoint=null;
 slotObjects.forEach((slot,index)=>{const hit=new THREE.Mesh(new THREE.BoxGeometry(2.75,.82,1.15),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.slotIndex=index;slot.add(hit);slot.userData.hitArea=hit;});
 renderer.domElement.addEventListener('pointerdown',e=>{downPoint={x:e.clientX,y:e.clientY};});
