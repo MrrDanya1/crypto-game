@@ -79,6 +79,33 @@ button.active,button:hover{border-color:#c8f2ff;color:#fff;box-shadow:inset 0 1p
  #exchangeOverlay .shopCard{padding:17px}
  #exchangeOverlay .shopClose{padding:9px 10px}
 }
+
+/* Ozon-like ASIC product catalogue */
+#shopOverlay{z-index:45;padding:12px;background:rgba(3,8,14,.72);-webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%)}
+#shopOverlay .shopWindow{width:min(1120px,100%);max-width:1120px;margin:12px auto 30px;padding:20px;border:1px solid rgba(180,220,255,.25);border-radius:24px;background:linear-gradient(145deg,rgba(24,43,60,.96),rgba(7,17,29,.97));}
+#shopOverlay .shopHead{position:sticky;top:-20px;z-index:4;margin:-20px -20px 16px;padding:17px 20px;background:rgba(12,25,39,.94);border-bottom:1px solid #ffffff18;border-radius:23px 23px 0 0;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+#shopOverlay .shopHead h2{font-size:22px;letter-spacing:.3px;color:#f0f8ff}
+#shopOverlay .shopMeta{font-size:12px;color:#a8bfd1}
+#shopGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#shopGrid .shopCard{padding:0;min-width:0;min-height:0;overflow:hidden;border:1px solid rgba(190,220,245,.17);border-radius:18px;background:linear-gradient(160deg,#192c3d,#0d1b2a 75%);box-shadow:0 8px 24px #0004;transition:transform .18s,border-color .18s}
+#shopGrid .shopCard:active{transform:scale(.985)}
+.shopProductVisual{height:166px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29465d,#142637 58%,#0b1724);border-bottom:1px solid #ffffff16}
+.shopProductVisual:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#ffffff0a,transparent 35%,#06101b44)}
+.shopProductVisual img{width:100%;height:100%;display:block;object-fit:contain;position:relative;z-index:1}
+.shopTag{position:absolute;z-index:2;top:10px;left:10px;padding:5px 8px;border:1px solid #ffffff24;border-radius:7px;background:#071521b8;color:#b9ddf5;font-size:8px;font-weight:900;letter-spacing:.7px}
+.shopProductInfo{padding:13px}
+.shopProductInfo>b{display:block;color:#f1f7fc;font-size:14px;line-height:1.3}
+.shopProductInfo>p{min-height:34px;margin:6px 0 11px;color:#9eb3c5;font-size:10px;line-height:1.45}
+.shopMetrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.shopMetrics>span{padding:8px 7px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff08;color:#bce9d0;font:700 10px ui-monospace,monospace;white-space:nowrap}
+.shopMetrics small{display:block;margin-bottom:4px;color:#8098aa;font:800 8px system-ui;letter-spacing:.6px}
+.shopProductFooter{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-top:10px;border-top:1px solid #ffffff16}
+.shopProductFooter strong{color:#eaf5ff;font:800 15px ui-monospace,monospace;white-space:nowrap}
+.shopProductFooter .buyButton{width:auto;min-width:92px;padding:10px 11px;border-radius:11px;font-size:9px;white-space:nowrap}
+.shopProductFooter .buyButton:disabled{opacity:.42}
+@media(max-width:760px){#shopGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#shopOverlay{padding:7px}#shopOverlay .shopWindow{margin:5px auto 20px;padding:12px;border-radius:19px}#shopOverlay .shopHead{top:-12px;margin:-12px -12px 12px;padding:13px 12px;border-radius:18px 18px 0 0}#shopOverlay .shopHead h2{font-size:18px}#shopOverlay .shopMeta{font-size:10px}.shopProductVisual{height:126px}.shopProductInfo{padding:9px}.shopProductInfo>b{font-size:12px}.shopProductInfo>p{font-size:9px;min-height:40px;margin:5px 0 8px}.shopMetrics{gap:5px}.shopMetrics>span{padding:7px 5px;font-size:8px}.shopMetrics small{font-size:7px}.shopProductFooter{align-items:flex-start;flex-direction:column;gap:8px}.shopProductFooter strong{font-size:13px}.shopProductFooter .buyButton{width:100%;padding:10px 5px}}
+@media(max-width:360px){#shopGrid{grid-template-columns:1fr}.shopProductVisual{height:170px}.shopProductFooter{flex-direction:row;align-items:center}.shopProductFooter .buyButton{width:auto}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <div id="scene"></div><div class="wallet">БАЛАНС: <span id="walletBalance">100 000 CR</span></div><div class="cryptoWallet">BTCX: <span id="cryptoBalance">0.000000 BTCX</span></div><header><div class="brand">CRYPTOCHAIN / LOCATION 01</div><h1>СТАРЫЙ САРАЙ</h1><div class="sub">Компактная майнинг-точка · 3 шкафа × 2 ASIC</div></header>
