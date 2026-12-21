@@ -227,7 +227,8 @@ if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
 gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.cryptoRemainder))gameSave.cryptoRemainder=0;
-if(!Number.isFinite(gameSave.totalMinedCrypto))gameSave.totalMinedCrypto=0;
+const LEGACY_CRYPTO_BALANCE=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||Number(gameSave.cryptoBalance)||0);
+if(!Number.isFinite(gameSave.totalMinedCrypto))gameSave.totalMinedCrypto=LEGACY_CRYPTO_BALANCE;
 delete gameSave.cryptoBalance;
 const saveGame=()=>{delete gameSave.cryptoBalance;localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
 const LEADERBOARD_API="https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
@@ -245,7 +246,7 @@ async function loadCryptoWallet(){
  if(!localStorage.getItem(LEADERBOARD_SESSION_KEY))return;
  cryptoWalletLoading=true;
  try{
-  const legacy=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||Number(gameSave.cryptoBalance)||0);
+  const legacy=LEGACY_CRYPTO_BALANCE;
   const data=await cryptoApi("crypto_wallet_init",{initial_balance:legacy});
   cryptoBalance=Number(data.crypto_balance)||0;cryptoWalletReady=true;
   localStorage.removeItem(CRYPTO_WALLET_KEY);
