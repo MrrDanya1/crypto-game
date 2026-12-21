@@ -378,15 +378,42 @@ function renderShop(){
  const grid=document.querySelector("#shopGrid");grid.innerHTML="";
  ASIC_CATALOG.forEach((item,id)=>{
   const card=document.createElement("article");card.className="shopCard";
-  const icon=document.createElement("div");icon.className="shopIcon";icon.style.setProperty("--accent","#"+item[3].toString(16).padStart(6,"0"));icon.innerHTML='<span></span><i></i>';
+  const visual=document.createElement("div");visual.className="shopProductVisual";
+  const image=document.createElement("img");image.alt=item[0]+" — вид спереди и сбоку";image.loading="lazy";image.dataset.model=String(id);visual.append(image);
+  const tag=document.createElement("span");tag.className="shopTag";tag.textContent=id<4?"ПОПУЛЯРНОЕ":id>10?"ФЛАГМАН":"ASIC МАЙНЕР";visual.append(tag);
+  const info=document.createElement("div");info.className="shopProductInfo";
   const title=document.createElement("b");title.textContent=item[0];
   const desc=document.createElement("p");desc.textContent=item[5];
+  const metrics=document.createElement("div");metrics.className="shopMetrics";
+  const income=document.createElement("span");income.innerHTML='<small>ДОБЫЧА</small>'+ASIC_INCOME_PER_MIN[id].toFixed(4)+' '+CRYPTO_TICKER+'/мин';
+  const power=document.createElement("span");power.innerHTML='<small>МОЩНОСТЬ</small>'+ASIC_POWER_W[id].toLocaleString("ru-RU")+' Вт';
+  metrics.append(income,power);
+  const footer=document.createElement("div");footer.className="shopProductFooter";
   const price=document.createElement("strong");price.textContent=item[1].toLocaleString("ru-RU")+" CR";
-  const income=document.createElement("p");income.className="shopIncome";income.textContent="Добыча: "+ASIC_INCOME_PER_MIN[id].toFixed(4)+" "+CRYPTO_TICKER+"/мин";
-  const buy=document.createElement("button");buy.className="buyButton";buy.textContent=gameSave.balance>=item[1]?"КУПИТЬ И УСТАНОВИТЬ":"НЕ ХВАТАЕТ CR";buy.disabled=gameSave.balance<item[1];
-  buy.onclick=()=>buyAndInstall(id);
-  card.append(icon,title,desc,price,income,buy);grid.append(card);
+  const buy=document.createElement("button");buy.className="buyButton";buy.textContent=gameSave.balance>=item[1]?"КУПИТЬ":"НЕ ХВАТАЕТ CR";buy.disabled=gameSave.balance<item[1];buy.onclick=()=>buyAndInstall(id);
+  footer.append(price,buy);info.append(title,desc,metrics,footer);card.append(visual,info);grid.append(card);
  });
+ renderShopPreviews();
+}
+function renderShopPreviews(){
+ const images=[...document.querySelectorAll(".shopProductVisual img")];if(!images.length)return;
+ let renderer;
+ try{
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(1);renderer.setSize(360,190,false);renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x142331);
+  scene.add(new THREE.HemisphereLight(0xdceeff,0x263442,2.1));
+  const key=new THREE.DirectionalLight(0xffffff,2.7);key.position.set(4,7,6);scene.add(key);
+  const rim=new THREE.DirectionalLight(0x4caeff,1.8);rim.position.set(-5,3,-4);scene.add(rim);
+  const camera=new THREE.PerspectiveCamera(34,360/190,.1,100);camera.position.set(5.8,2.65,8.2);camera.lookAt(0,0,0);
+  for(const img of images){
+   const id=Number(img.dataset.model),model=createAsicModel(id);model.scale.setScalar(.9);
+   const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());model.position.sub(center);scene.add(model);
+   renderer.render(scene,camera);img.src=renderer.domElement.toDataURL("image/webp",.86);
+   scene.remove(model);model.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose())}});
+  }
+  renderer.dispose();
+ }catch(e){console.warn("Shop 3D previews:",e);if(renderer)renderer.dispose()}
 }
 function buyAndInstall(modelId){
  if(activeSlot<0||gameSave.slots[activeSlot]!==null)return;
