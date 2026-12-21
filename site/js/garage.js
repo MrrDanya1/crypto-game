@@ -191,7 +191,7 @@ async function loadCryptoWallet(){
  if(cryptoWalletLoading||cryptoWalletReady||!localStorage.getItem(CRYPTO_SESSION_KEY))return;
  cryptoWalletLoading=true;
  try{
-  const legacy=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||0);
+  const legacy=LEGACY_CRYPTO_BALANCE;
   const data=await cryptoApi("crypto_wallet_init",{initial_balance:legacy});
   cryptoBalance=Number(data.crypto_balance)||0;cryptoWalletReady=true;localStorage.removeItem(CRYPTO_WALLET_KEY);updateWallet();await flushCryptoCredits();
  }catch(e){console.warn("BTCX wallet:",e);const el=document.querySelector("#cryptoWalletStatus");if(el)el.textContent=e.message}
@@ -227,7 +227,9 @@ if(gameSave.slots.length<12){
 gameSave.slots=Array.from({length:12},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.cryptoRemainder))gameSave.cryptoRemainder=0;
-const saveGame=()=>{localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
+const LEGACY_CRYPTO_BALANCE=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||Number(gameSave.cryptoBalance)||0);
+delete gameSave.cryptoBalance;
+const saveGame=()=>{delete gameSave.cryptoBalance;localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
 const miningRatePerMinute=()=>gameSave.slots.reduce((sum,id)=>sum+(Number.isInteger(id)&&ASIC_CATALOG[id]?ASIC_INCOME_PER_MIN[id]:0),0);
 function collectMiningIncome(now=Date.now()){
  const elapsed=Math.max(0,Math.min(8*60*60*1000,now-gameSave.lastCollectAt));
@@ -246,7 +248,7 @@ let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
  const coin=document.querySelector("#cryptoBalance");if(coin)coin.textContent=(cryptoBalance+pendingCryptoCredits.reduce((s,x)=>s+Number(x.amount||0),0)).toFixed(6)+" "+CRYPTO_TICKER;
- const walletStatus=document.querySelector("#cryptoWalletStatus");if(walletStatus)walletStatus.textContent=!cryptoWalletReady?"СЕРВЕРНЫЙ КОШЕЛЁК":pendingCryptoCredits.length?"СИНХРОНИЗАЦИЯ…":"SUPABASE · ОНЛАЙН";
+ const walletStatus=document.querySelector("#cryptoWalletStatus");if(walletStatus)walletStatus.textContent=!cryptoWalletReady?(localStorage.getItem(CRYPTO_SESSION_KEY)?"ПОДКЛЮЧЕНИЕ К SUPABASE…":"ВОЙДИ ЧЕРЕЗ TELEGRAM"):pendingCryptoCredits.length?"СИНХРОНИЗАЦИЯ…":"SUPABASE · ОНЛАЙН";
  const exchangeCoin=document.querySelector("#exchangeCoinAmount");if(exchangeCoin)exchangeCoin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
  const installed=gameSave.slots.filter(Boolean).length;
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 12";
