@@ -1,6 +1,6 @@
 (() => {
   const API = "https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
-  const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdGpxdXNvZmp1bHp2ZmFybnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3Nzc5NTgsImV4cCI6MjExMzM1Mzk1OH0.QVD_d15eEEWUzU3Xvc1s7JYttlzfGSCX8fZsdWFuM6k";
+  const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdGpxdXNvZmp1bHp2ZmFybnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3Nzc5NTgsImV4cCI6MjExMzM1Mzk1OH0.QVD_d15eEEWWUzU3Xvc1s7JYttlzfGSCX8fZsdWFuM6k";
   const STORAGE = "cryptochain_telegram_session_v1";
   const modal = document.getElementById("telegramModal");
   if (!modal) return;
@@ -23,6 +23,25 @@
     const token=localStorage.getItem(STORAGE); if(!token){showGuest();return;}
     try { const r=await call({action:"me",token});showUser(r.player); }
     catch (_) { localStorage.removeItem(STORAGE);showGuest(); }
+  }
+  async function telegramAutoLogin() {
+    const webApp = window.Telegram?.WebApp;
+    if (!webApp?.initData) return false;
+    webApp.ready();
+    webApp.expand();
+    status("Определяю Telegram-аккаунт…");
+    try {
+      const r = await call({action:"webapp",initData:webApp.initData});
+      if (r.token) {
+        localStorage.setItem(STORAGE,r.token);
+        showUser(r.player);
+        status("Аккаунт Telegram подключён автоматически.");
+      }
+      return true;
+    } catch (e) {
+      status("Не удалось определить аккаунт: "+e.message);
+      return false;
+    }
   }
   async function poll(code) {
     try {
@@ -47,5 +66,5 @@
     if(token){try{await call({action:"logout",token});}catch(_){}}
     showGuest();status("Вы вышли из аккаунта.");
   });
-  refresh();
+  (async()=>{ await refresh(); await telegramAutoLogin(); })();
 })();
