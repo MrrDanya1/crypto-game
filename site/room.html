@@ -20,6 +20,65 @@ button.active,button:hover{border-color:#c8f2ff;color:#fff;box-shadow:inset 0 1p
 .shopWindow,.asicCard{border-color:#bcecff55;background:linear-gradient(145deg,rgba(190,230,255,.15),rgba(33,67,95,.24) 35%,rgba(5,15,27,.94));backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 1px #ffffff40,0 22px 75px #000c}
 .shopCard{border-color:#bcecff35;background:linear-gradient(145deg,#d9f5ff16,#477da322 45%,#091827dd);box-shadow:inset 0 1px 1px #fff3,0 5px 18px #0005}
 .shopIcon,.asicPreview{border-color:#a9e3ff55;background:linear-gradient(145deg,#d8f4ff20,#3d759b24 48%,#071523dd);box-shadow:inset 0 1px 1px #fff5,0 5px 16px #0005}
+
+/* CRYPTOCHAIN Exchange — dedicated exchange terminal */
+#exchangeOverlay{
+  z-index:40;padding:18px;display:none;align-items:center;justify-content:center;
+  background:rgba(3,10,18,.34);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+}
+#exchangeOverlay.open{display:flex}
+#exchangeOverlay .shopWindow{
+  width:min(520px,100%);max-width:520px;margin:auto;padding:22px;
+  border:1px solid rgba(164,224,255,.34);border-radius:27px;
+  background:linear-gradient(145deg,rgba(218,244,255,.18),rgba(36,75,105,.24) 42%,rgba(5,16,29,.78));
+  -webkit-backdrop-filter:blur(34px) saturate(190%);backdrop-filter:blur(34px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 80px rgba(0,0,0,.52);
+}
+#exchangeOverlay .shopHead{align-items:flex-start;margin-bottom:18px}
+#exchangeOverlay .shopHead h2{font-size:21px;letter-spacing:1.2px;color:#d9f4ff}
+#exchangeOverlay .shopMeta{color:#9dbbd0;font-size:12px}
+#exchangeOverlay #exchangeRate{color:#9ce7c1}
+#exchangeOverlay .shopCard{
+  min-height:0;padding:20px;border-radius:21px;
+  border:1px solid rgba(160,220,255,.24);
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(84,143,180,.09) 48%,rgba(4,17,30,.38));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 30px rgba(0,0,0,.18);
+}
+#exchangeOverlay .shopCard>b{
+  display:block;margin-bottom:10px;color:#eaf8ff;font-size:12px;letter-spacing:.5px;
+}
+#exchangeOverlay #exchangeCoinAmount{
+  display:block;margin-top:8px;color:#9cebc1;font:800 clamp(26px,7vw,38px)/1.15 ui-monospace,monospace;
+  letter-spacing:-1px;text-shadow:0 0 22px rgba(100,235,180,.18);
+}
+#exchangeOverlay .shopCard>p:not(#exchangeMessage){
+  color:#a9c1d1;font-size:12px;line-height:1.55;margin:12px 0 18px;
+}
+#exchangeOverlay .buyButton{
+  min-height:48px;border-radius:15px;font-size:11px;letter-spacing:.55px;
+  background:linear-gradient(135deg,rgba(125,232,185,.30),rgba(46,139,128,.22) 50%,rgba(10,45,57,.68));
+  border-color:rgba(151,245,206,.48);color:#eafff5;
+}
+#exchangeOverlay #sellAllCrypto{
+  background:linear-gradient(135deg,rgba(142,202,255,.27),rgba(69,126,180,.18) 52%,rgba(12,34,59,.72));
+  border-color:rgba(166,214,255,.42);color:#eaf6ff;
+}
+#exchangeOverlay .buyButton:disabled{opacity:.35;filter:saturate(.5)}
+#exchangeOverlay #exchangeMessage{
+  min-height:18px;margin:14px 0 0;padding-top:10px;border-top:1px solid rgba(190,225,245,.14);
+  color:#a9e8c9;font-size:11px;line-height:1.45;
+}
+#exchangeOverlay .shopClose{
+  flex:0 0 auto;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.08);
+  border-color:rgba(220,240,255,.25);font-size:10px;
+}
+@media(max-width:600px){
+ #exchangeOverlay{padding:14px}
+ #exchangeOverlay .shopWindow{padding:17px;border-radius:23px}
+ #exchangeOverlay .shopHead h2{font-size:17px}
+ #exchangeOverlay .shopCard{padding:17px}
+ #exchangeOverlay .shopClose{padding:9px 10px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <div id="scene"></div><div class="wallet">БАЛАНС: <span id="walletBalance">100 000 CR</span></div><div class="cryptoWallet">BTCX: <span id="cryptoBalance">0.000000 BTCX</span></div><header><div class="brand">CRYPTOCHAIN / LOCATION 01</div><h1>СТАРЫЙ САРАЙ</h1><div class="sub">Компактная майнинг-точка · 3 шкафа × 2 ASIC</div></header>
