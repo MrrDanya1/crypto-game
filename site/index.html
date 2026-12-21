@@ -264,6 +264,7 @@ async function loadLeaders(){
  finally{leaderboardBusy=false;}
 }
 document.getElementById('leadersRefresh').addEventListener('click',loadLeaders);
+const leadersAutoRefresh=setInterval(()=>{if(document.getElementById('leaders').style.display!=='none')loadLeaders();},10000);
 function closeGamePanels(){try{const d=inside().document;['#shopOverlay','#exchangeOverlay','#asicCardOverlay'].forEach(sel=>d.querySelector(sel)?.classList.remove('open'))}catch(e){}}
 buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';frame.style.display='block';document.getElementById('telegramModal').classList.toggle('open',tab==='account');if(tab==='leaders')loadLeaders();if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
 frame.addEventListener('load',()=>{try{
