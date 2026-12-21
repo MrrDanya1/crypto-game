@@ -177,6 +177,27 @@ button.active,button:hover{border-color:#c8f2ff;color:#fff;box-shadow:inset 0 1p
  #shopGrid .shopProductVisual{height:230px;min-height:230px}
 }
 
+
+/* Shop category switcher and location cards */
+.shopCategoryTabs{position:sticky;bottom:-12px;z-index:5;display:flex;gap:8px;padding:10px 0 2px;margin-top:12px;background:linear-gradient(180deg,rgba(11,20,32,0),rgba(11,20,32,.97) 24%)}
+.shopCategoryTabs button{flex:1;padding:13px 10px;border:1px solid rgba(180,220,250,.25);border-radius:13px;background:rgba(35,58,77,.78);color:#a9c5d9;font-size:11px}
+.shopCategoryTabs button.active{border-color:#79c7ff;background:linear-gradient(145deg,rgba(88,166,218,.42),rgba(19,54,79,.88));color:#eff9ff;box-shadow:inset 0 1px #ffffff55,0 0 18px #42aaff22}
+.locationShopCard{display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(190,220,245,.18);border-radius:17px;background:linear-gradient(160deg,#192c3d,#0d1b2a 78%);min-height:260px}
+.locationShopArt{height:150px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#35546b,#122638 70%,#0b1724);border-bottom:1px solid #ffffff18}
+.locationShopArt:before{content:"";position:absolute;inset:22px 24%;border:2px solid #9cc9e5;border-bottom-width:5px;border-radius:8px 8px 2px 2px;box-shadow:inset 0 0 25px #5ca9df33,0 0 24px #5ca9df22;transform:perspective(220px) rotateX(4deg)}
+.locationShopArt span{position:relative;color:#c7e9ff;font-size:58px;text-shadow:0 0 24px #66baff88}
+.locationShopArt.garage{background:radial-gradient(ellipse at 50% 70%,#5a4935,#29251e 70%,#111820)}
+.locationShopArt.garage:before{border-color:#d5b68b;box-shadow:inset 0 0 25px #d5b68b33,0 0 24px #d5b68b22}
+.locationShopArt.home{background:radial-gradient(ellipse at 50% 70%,#395a4a,#172d25 70%,#0b1724)}
+.locationShopArt.office{background:radial-gradient(ellipse at 50% 70%,#46536b,#1a2537 70%,#0b1724)}
+.locationShopInfo{display:flex;flex:1;flex-direction:column;padding:13px}
+.locationShopInfo>b{font-size:14px;color:#eff7ff}
+.locationShopInfo p{flex:1;min-height:38px;margin:7px 0 10px;color:#91a7b9;font-size:10px;line-height:1.45}
+.locationShopStatus{display:block;margin:0 0 10px;color:#8dcaff;font:800 9px ui-monospace,monospace;letter-spacing:.7px}
+.locationShopInfo button{width:100%;padding:11px}
+.locationShopInfo button:disabled{opacity:.55}
+@media(max-width:760px){.shopCategoryTabs{bottom:-12px;padding:9px 0 1px}.shopCategoryTabs button{padding:12px 8px;font-size:10px}.locationShopCard{min-height:245px}.locationShopArt{height:125px}.locationShopInfo{padding:10px}.locationShopInfo>b{font-size:12px}.locationShopInfo p{font-size:9px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <div id="scene"></div><aside class="balancePanel"><h2>БАЛАНС АККАУНТА</h2><div class="balanceRow"><span>Игровой баланс</span><b id="walletBalance">100 000 CR</b></div><div class="balanceRow cryptoBalanceRow"><span>BTCX · SUPABASE</span><b id="cryptoBalance">0.000000 BTCX</b></div><div class="walletStatus" id="cryptoWalletStatus">ПОДКЛЮЧЕНИЕ К SUPABASE…</div></aside><header><div class="brand">CRYPTOCHAIN / LOCATION 01</div><h1>СТАРЫЙ САРАЙ</h1><div class="sub">Компактная майнинг-точка · 3 шкафа × 2 ASIC</div></header>
@@ -184,5 +205,5 @@ button.active,button:hover{border-color:#c8f2ff;color:#fff;box-shadow:inset 0 1p
 <div class="hint">Нажми на пустой слот для покупки или на установленный ASIC для обзора</div>
 <div class="asicCardOverlay" id="asicCardOverlay"><section class="asicCard"><div class="asicCardHead"><h2 id="asicCardName">CC-ASIC</h2><button class="shopClose" id="asicCardClose">ЗАКРЫТЬ ✕</button></div><div class="asicPreview" id="asicPreview"></div><p class="asicCardDescription" id="asicCardDescription"></p><div class="asicStats"><div class="stat"><span>Добыча</span><b id="asicCardIncome">0 CR/мин</b></div><div class="stat"><span>Электропотребление</span><b id="asicCardPower">0 Вт</b></div><div class="stat"><span>Цена покупки</span><b id="asicCardPrice">0 CR</b></div></div><button class="sellButton" id="sellAsicButton">ПРОДАТЬ</button><p class="asicCardNote">При продаже возвращается 70% первоначальной стоимости.</p></section></div>
 <div class="shopOverlay" id="exchangeOverlay"><section class="shopWindow"><div class="shopHead"><div><h2>КРИПТОБИРЖА</h2><div class="shopMeta">Курс обмена: <b id="exchangeRate">2 500 CR за 1 BTCX</b></div></div><button class="shopClose" id="exchangeClose">ЗАКРЫТЬ ✕</button></div><div class="shopCard"><b>Ваш криптобаланс: <span id="exchangeCoinAmount">0 BTCX</span></b><p>Продай добытую криптовалюту и получи игровые CR. Курс фиксированный.</p><button class="buyButton" id="sellOneCrypto">ПРОДАТЬ 1 BTCX</button><button class="buyButton" id="sellAllCrypto" style="margin-top:8px">ПРОДАТЬ ВСЮ КРИПТУ</button><p id="exchangeMessage" class="shopMeta"></p></div></section></div>
-<div class="shopOverlay" id="shopOverlay"><section class="shopWindow"><div class="shopHead"><div><h2>МАГАЗИН ASIC</h2><div class="shopMeta" id="shopSlotLabel">МЕСТО 1 / 6 · Выбери майнер для установки</div></div><button class="shopClose" id="shopClose">ЗАКРЫТЬ ✕</button></div><div class="shopGrid" id="shopGrid"></div></section></div><nav><button id="overview" class="active">Обзор</button><button id="front">Вход</button><button id="inside">Шкафы</button><button id="exchangeButton">Биржа</button></nav>
+<div class="shopOverlay" id="shopOverlay"><section class="shopWindow"><div class="shopHead"><div><h2>МАГАЗИН ASIC</h2><div class="shopMeta" id="shopSlotLabel">МЕСТО 1 / 6 · Выбери майнер для установки</div></div><button class="shopClose" id="shopClose">ЗАКРЫТЬ ✕</button></div><div class="shopGrid" id="shopGrid"></div><div class="shopCategoryTabs"><button type="button" data-shop-tab="asics" class="active">ASIC-Майнеры</button><button type="button" data-shop-tab="locations">Локации</button></div></section></div><nav><button id="overview" class="active">Обзор</button><button id="front">Вход</button><button id="inside">Шкафы</button><button id="exchangeButton">Биржа</button></nav>
 <script type="module" src="js/room.js?v=old-shed-cloud-wallet-32"></script></body></html>
