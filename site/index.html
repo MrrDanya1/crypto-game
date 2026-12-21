@@ -73,6 +73,35 @@
 #tgStatus{color:rgba(235,246,255,.78)}
 @media(max-width:420px){.bottom{height:66px;left:8px;right:8px;border-radius:23px}.navbtn{font-size:8px}}
 
+
+/* Profile screen: visible ambient colors behind real glass */
+#telegramModal{
+  display:none;position:fixed;z-index:110;inset:0 0 84px;
+  padding:24px 18px;overflow:auto;align-items:center;justify-content:center;
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(49,190,145,.34),transparent 42%),
+    radial-gradient(ellipse at 82% 28%,rgba(65,126,220,.34),transparent 44%),
+    radial-gradient(ellipse at 50% 100%,rgba(24,105,104,.32),transparent 48%),
+    linear-gradient(145deg,#172b31 0%,#15202d 48%,#101b25 100%);
+  -webkit-backdrop-filter:none;backdrop-filter:none
+}
+#telegramModal:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.72;
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.10),transparent 58%);
+}
+#telegramModal.open{display:flex}
+.tgWindow{
+  position:relative;z-index:1;width:min(440px,100%);margin:auto;padding:26px 22px 22px;
+  border:1px solid rgba(255,255,255,.38);border-radius:29px;
+  background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(226,241,255,.13) 38%,rgba(105,137,160,.12) 100%);
+  -webkit-backdrop-filter:blur(46px) saturate(230%);backdrop-filter:blur(46px) saturate(230%);
+  box-shadow:0 22px 70px rgba(0,0,0,.32),inset 0 1.5px 0 rgba(255,255,255,.62),inset 0 -1px 0 rgba(255,255,255,.16)
+}
+.tgWindow:before{content:"";position:absolute;inset:1px;border-radius:28px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.20),transparent 36%,rgba(255,255,255,.04) 72%,rgba(255,255,255,.12))}
+.tgWindow h2,.tgWindow p,.tgWindow button,.tgWindow a,.tgWindow div{position:relative}
+.bottom{background:linear-gradient(145deg,rgba(245,250,255,.25),rgba(205,225,245,.12) 46%,rgba(90,115,145,.20))!important}
+@media(max-width:420px){#telegramModal{inset:0 0 82px;padding:18px 14px}.tgWindow{border-radius:27px}}
+
 </style></head><body>
 <iframe id="game" src="room.html" title="Старый сарай"></iframe>
 <section id="leaders"><div class="leaderBox"><h2>ЛИДЕРЫ</h2><p>Таблица лидеров пока готовится. Здесь появится рейтинг игроков по стоимости фермы, добыче и накопленной криптовалюте.</p></div></section>
@@ -92,5 +121,5 @@ function inside(){return frame.contentWindow}
 function closeGamePanels(){try{const d=inside().document;['#shopOverlay','#exchangeOverlay','#asicCardOverlay'].forEach(sel=>d.querySelector(sel)?.classList.remove('open'))}catch(e){}}
 buttons.forEach(b=>b.addEventListener('click',()=>{const tab=b.dataset.tab;closeGamePanels();setActive(tab);leaders.style.display=tab==='leaders'?'block':'none';frame.style.display=tab==='account'?'none':'block';document.getElementById('telegramModal').classList.toggle('open',tab==='account');if(tab==='exchange'){try{inside().document.querySelector('#exchangeButton')?.click()}catch(e){}}if(tab==='shop'){try{inside().CryptoChainUI?.openShop()}catch(e){}}}));
 frame.addEventListener('load',()=>{try{const d=frame.contentDocument;const s=d.createElement('style');s.textContent='.version{display:none!important}.panel{top:10px!important;right:12px!important}nav{display:none!important}.hint{bottom:16px!important}';d.head.appendChild(s)}catch(e){}});
-</script><script src="js/telegram-auth.js?v=5"></script>
+</script><script src="js/telegram-auth.js?v=6"></script>
 </body></html>
