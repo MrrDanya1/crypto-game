@@ -227,8 +227,9 @@ if(!Array.isArray(gameSave.slots))gameSave.slots=Array(6).fill(null);
 gameSave.slots=Array.from({length:6},(_,i)=>gameSave.slots[i]??null);
 if(!Number.isFinite(gameSave.lastCollectAt))gameSave.lastCollectAt=Date.now();
 if(!Number.isFinite(gameSave.cryptoRemainder))gameSave.cryptoRemainder=0;
-if(!Number.isFinite(gameSave.totalMinedCrypto))gameSave.totalMinedCrypto=cryptoBalance;
-const saveGame=()=>{localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
+if(!Number.isFinite(gameSave.totalMinedCrypto))gameSave.totalMinedCrypto=0;
+delete gameSave.cryptoBalance;
+const saveGame=()=>{delete gameSave.cryptoBalance;localStorage.setItem(SAVE_KEY,JSON.stringify(gameSave));localStorage.setItem(WALLET_KEY,String(gameSave.balance));};
 const LEADERBOARD_API="https://rctjqusofjulzvfarnpg.supabase.co/functions/v1/telegram-auth";
 const LEADERBOARD_SESSION_KEY="cryptochain_telegram_session_v1";
 async function cryptoApi(action,extra={}){
@@ -244,7 +245,7 @@ async function loadCryptoWallet(){
  if(!localStorage.getItem(LEADERBOARD_SESSION_KEY))return;
  cryptoWalletLoading=true;
  try{
-  const legacy=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||0);
+  const legacy=Math.max(0,Number(localStorage.getItem(CRYPTO_WALLET_KEY))||Number(gameSave.cryptoBalance)||0);
   const data=await cryptoApi("crypto_wallet_init",{initial_balance:legacy});
   cryptoBalance=Number(data.crypto_balance)||0;cryptoWalletReady=true;
   localStorage.removeItem(CRYPTO_WALLET_KEY);
@@ -300,7 +301,7 @@ let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 function updateWallet(){
  const el=document.querySelector("#walletBalance");if(el)el.textContent=gameSave.balance.toLocaleString("ru-RU")+" CR";
  const coin=document.querySelector("#cryptoBalance");if(coin)coin.textContent=(cryptoBalance+(pendingCryptoCredits.reduce((s,x)=>s+Number(x.amount||0),0))).toFixed(6)+" "+CRYPTO_TICKER;
- const walletStatus=document.querySelector("#cryptoWalletStatus");if(walletStatus)walletStatus.textContent=!cryptoWalletReady?"СЕРВЕРНЫЙ КОШЕЛЁК":pendingCryptoCredits.length?"СИНХРОНИЗАЦИЯ…":"SUPABASE · ОНЛАЙН";
+ const walletStatus=document.querySelector("#cryptoWalletStatus");if(walletStatus)walletStatus.textContent=!cryptoWalletReady?(localStorage.getItem(LEADERBOARD_SESSION_KEY)?"ПОДКЛЮЧЕНИЕ К SUPABASE…":"ВОЙДИ ЧЕРЕЗ TELEGRAM"):pendingCryptoCredits.length?"СИНХРОНИЗАЦИЯ…":"SUPABASE · ОНЛАЙН";
  const exchangeCoin=document.querySelector("#exchangeCoinAmount");if(exchangeCoin)exchangeCoin.textContent=cryptoBalance.toFixed(6)+" "+CRYPTO_TICKER;
  const installed=gameSave.slots.filter(Boolean).length;
  const count=document.querySelector("#installedCount");if(count)count.textContent=installed+" / 6";
