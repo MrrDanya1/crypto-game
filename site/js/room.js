@@ -434,9 +434,12 @@ async function sellCrypto(amount){
   if(msg)msg.textContent="Продано "+qty.toFixed(6)+" "+CRYPTO_TICKER+" · получено "+earned.toLocaleString("ru-RU")+" CR";
  }catch(e){if(msg)msg.textContent=e.message;console.warn("BTCX sale:",e)}
 }
+let shopTab="asics";
 function renderShop(){
  const grid=document.querySelector("#shopGrid");grid.innerHTML="";
- ASIC_CATALOG.forEach((item,id)=>{
+ document.querySelectorAll("[data-shop-tab]").forEach(button=>button.classList.toggle("active",button.dataset.shopTab===shopTab));
+ if(shopTab==="locations"){renderLocationShop(grid);return;}
+ ASIC_CATALOG.map((item,id)=>({item,id})).sort((a,b)=>ASIC_POWER_W[a.id]-ASIC_POWER_W[b.id]).forEach(({item,id})=>{
   const card=document.createElement("article");card.className="shopCard";
   const visual=document.createElement("div");visual.className="shopProductVisual";
   const image=document.createElement("img");image.alt=item[0]+" — вид спереди и сбоку";image.loading="lazy";image.dataset.model=String(id);visual.append(image);
@@ -455,6 +458,29 @@ function renderShop(){
  });
  renderShopPreviews();
 }
+function renderLocationShop(grid){
+ const locations=[
+  {name:"Старый сарай",description:"Твоя первая майнинг-локация. Вместимость — 6 ASIC.",status:"ТЕКУЩАЯ ЛОКАЦИЯ",url:"room.html",available:true,style:"shed"},
+  {name:"Гараж деда",description:"Отдельная локация для размещения майнеров.",status:"ДОСТУПНА",url:"garage.html",available:true,style:"garage"},
+  {name:"Хата",description:"Новая площадка для будущей фермы.",status:"СКОРО",available:false,style:"home"},
+  {name:"Промышленный офис",description:"Большая площадка для масштабной фермы.",status:"СКОРО",available:false,style:"office"}
+ ];
+ locations.forEach(location=>{
+  const card=document.createElement("article");card.className="locationShopCard";
+  const art=document.createElement("div");art.className="locationShopArt "+location.style;
+  const icon=document.createElement("span");icon.textContent=location.style==="shed"?"⌂":location.style==="garage"?"▤":location.style==="home"?"⌂":"▥";art.append(icon);
+  const info=document.createElement("div");info.className="locationShopInfo";
+  const title=document.createElement("b");title.textContent=location.name;
+  const desc=document.createElement("p");desc.textContent=location.description;
+  const status=document.createElement("span");status.className="locationShopStatus";status.textContent=location.status;
+  const action=document.createElement("button");action.className="buyButton";action.textContent=location.available?(location.style==="shed"?"ТЕКУЩАЯ ЛОКАЦИЯ":"ОТКРЫТЬ"):"СКОРО";action.disabled=!location.available||location.style==="shed";
+  if(location.available&&location.style!=="shed")action.onclick=()=>{window.location.href=location.url};
+  info.append(title,desc,status,action);card.append(art,info);grid.append(card);
+ });
+}
+document.querySelectorAll("[data-shop-tab]").forEach(button=>button.addEventListener("click",()=>{
+ shopTab=button.dataset.shopTab;renderShop();
+}));
 function renderShopPreviews(){
  const images=[...document.querySelectorAll(".shopProductVisual img")];if(!images.length)return;
  let renderer;
